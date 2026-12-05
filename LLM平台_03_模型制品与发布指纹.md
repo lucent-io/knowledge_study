@@ -48,6 +48,36 @@ python3 -m unittest discover -s examples/llm_release_lab -p test_release_researc
 - `artifact_id(path)` 按文件名排序，对匹配的权重、配置、模板、分词器等文件分别读取字节流做 SHA-256，再把 `文件名 UTF-8 + 空字节分隔符 + 定长的文件摘要` 逐个纳入总摘要。改同名文件内容、交换分片文件名都会改结果；模型目录名不是输入。它是**本实验的文件选择规则**，不是“目录中所有内容均已验证”。生产应按模型格式列出所有必需件并核对分片索引所声明的集合，不能靠“至少找到一个权重文件”证明齐套。
 - `Engine.__init__` 把制品摘要和已知服务配置放入清单；`encoded` 固定字段排序，使用 UTF-8 编码的 Python JSON。小实验 `concepts.py` 使用紧凑分隔符且只显示短摘要，**两种编码不能混用来核对 ID**。若未来多个语言共同生成 ID，要固定 schema 版本、字段类型、缺省值、序列化与摘要算法，或者明确采用同一规范；仅说“所有服务都按 JSON 排序”还不够。[RFC 8785 对规范化 JSON 的定义](https://www.rfc-editor.org/rfc/rfc8785)是公开参照，不意味着本实验的序列化已经实现了该 RFC。
 
+## 读一次真实张量头：文件齐全，是否就能装进正确的层？
+
+先分清**文件、张量、层**这三层契约。以下是真实的[固定快照](https://huggingface.co/mlx-community/Qwen3-4B-Instruct-2507-4bit/tree/50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b)：`model.safetensors.index.json` 的 `weight_map` 是「张量名 → 文件名」，不是张量的 shape 表；每个 [safetensors 文件的头部](https://github.com/huggingface/safetensors/blob/v0.5.3/README.md#format)才给出 dtype、shape 和数据范围。文件个数与张量个数都不是模型层数。本机快照有索引，但 904 个张量都映射到同一个权重文件，不能因文件名含 `index` 就推断一定有多片。
+
+用第 01 篇配置好的 MLX 解释器在本机读取索引和张量头；不用把权重载入 GPU，也不重新下载。这个针对固定快照的检查要求索引和文件目录逐项对应；若别的模型采用共享权重、转换时重命名或可选模块，需先确定该格式的导出契约，不要照搬键集合。
+
+```bash
+LAB_PY="${LAB_PY:-.venv/llm-lab/bin/python}"
+if [ ! -x "$LAB_PY" ]; then LAB_PY="$PWD/../machine_study/.venv/bin/python"; fi
+"$LAB_PY" - <<'PY'
+from pathlib import Path
+import json
+from huggingface_hub import snapshot_download
+from safetensors import safe_open
+p = Path(snapshot_download("mlx-community/Qwen3-4B-Instruct-2507-4bit",
+    revision="50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b", local_files_only=True))
+wm = json.loads((p / "model.safetensors.index.json").read_text())["weight_map"]
+for name in sorted(set(wm.values())):
+    with safe_open(str(p / name), framework="numpy") as f:
+        assert set(f.keys()) == {k for k in wm if wm[k] == name}
+        for k in f.keys():
+            if k in ("model.layers.0.self_attn.q_proj.weight", "model.layers.0.self_attn.q_proj.scales"):
+                t = f.get_slice(k)
+                print(k, t.get_shape(), t.get_dtype())
+print(len(wm), len(set(wm.values())))
+PY
+```
+
+应读到投影权重 `[4096, 320] U32`、缩放参数 `[4096, 40] BF16`，最后是 `904 1`。为什么不是未量化的 `[4096, 2560]`？本例逻辑输入维 2560，输出维为 32 个查询头 × 128；沿输入轴每 8 个 4-bit 数占一个 32-bit 单元，所以每行 320 个打包单元；按 64 个输入一组缩放，每行有 40 组。**U32 是磁盘中打包张量的类型，不是说每个权重占 32 bit，也不是 KV cache 精度。** 文件摘要验证字节身份；张量目录验证齐套；与该架构及量化布局对照才验证可装载性。交给下一篇的是不可变文件清单、摘要与格式说明，任何缺片、错键或不兼容布局先拦下，最后仍要由实际 worker 加载和探测。
+
 ## 目录不断更新时，校验过的就是加载的那一份吗？
 
 设控制面先扫描 `model/current` 并记下文件摘要 H1，过一会儿再通知 worker 按这个目录名加载。两次之间发布流程已经将分词器换成新版。**第一次计算 H1 没有错，但它描述的是之前的字节；worker 拿到的不一定是同一份。** 这是检查到使用之间的时间差（TOCTOU），跟哈希碰撞无关。一个生产设计可以这样收口：

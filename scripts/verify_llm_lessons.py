@@ -83,10 +83,10 @@ def main():
         assert (result["outcome"], result["route"]) == decision and result["holdout_unchanged"], mode
     subprocess.run([sys.executable, str(LAB / "online_window.py")], check=True)
     if args.mlx:
-        for file in ("mlx_kv_probe.py", "mlx_lora_resume.py"):
+        for file in ("mlx_kv_probe.py", "mlx_lora_resume.py", "mlx_artifact_handoff.py"):
             subprocess.run([sys.executable, str(LAB / file)], check=True)
     print("PASS: 18 lesson cases + 7 lifecycle paths + 1 online window" +
-          (" + 2 real MLX probes" if args.mlx else " (MLX probes not run)"))
+          (" + 3 real MLX experiments" if args.mlx else " (MLX experiments not run)"))
     return 0
 
 

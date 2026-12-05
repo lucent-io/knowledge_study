@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="179" viewBox="0 0 600 179" role="img" aria-labelledby="t">
+  <title id="t">训练写断点，导出器从断点生成发布包，由新进程独立加载</title>
+  <rect x="0" y="0" width="600" height="179" fill="#fff"/>
+  <g fill="white" stroke="#333" stroke-width="1.1">
+    <rect x="8" y="8" width="159" height="161"/><rect x="233" y="8" width="139" height="161"/>
+    <rect x="431" y="94" width="158" height="75"/>
+    <rect x="32" y="45" width="110" height="33"/><rect x="32" y="119" width="110" height="33"/>
+    <rect x="251" y="45" width="102" height="33"/><rect x="251" y="119" width="102" height="33"/>
+    <rect x="451" y="125" width="117" height="28"/>
+  </g>
+  <g fill="#171717" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="16">
+    <text x="87" y="31">训练与导出进程</text><text x="303" y="31">临时目录</text><text x="510" y="116">新推理进程</text>
+    <text x="87" y="68">训练器</text><text x="87" y="142">导出器</text>
+    <text x="302" y="68">训练断点</text><text x="302" y="142">发布包</text><text x="510" y="145">加载与校验</text>
+  </g>
+  <g fill="none" stroke="#333" stroke-width="1.1">
+    <path d="M142 62 H250 m-6 -3 6 3 -6 3"/>
+    <path d="M302 78 V96 H87 V118 m-3 -6 3 6 3 -6"/>
+    <path d="M142 136 H250 m-6 -3 6 3 -6 3"/>
+    <path d="M353 139 H450 m-6 -3 6 3 -6 3"/>
+  </g>
+</svg>

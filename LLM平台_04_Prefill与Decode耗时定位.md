@@ -8,6 +8,42 @@
 
 [编辑原图 SVG](assets/llm-release/timing.svg)。TTFT 从请求发出算起；第一个 token 到最后一个 token 的间隔不含 TTFT。图中省略网络分段，箭头不表示各阶段等长。
 
+## 为什么第一个输出不需要把提示再跑一遍？
+
+先忽略排队，只看普通因果语言模型的一条序列。把三个输入 ID 记作 `[p0,p1,p2]`，词表大小 V。处理完这三个位置后，各层 K/V 已覆盖位置 0–2；最后一个输入位置的 logits 是一个 V 维向量，回答“接下来哪个 token 可能出现”。从这个向量采样得到首个输出 `y0`。注意：**选出了 y0，不等于模型已经计算了 y0 在每一层的 K/V**。为了得到 `y1`，把 `y0` 作为位置 3 的输入，并让各层引用先前三个位置的缓存；追加后长度才是 4。不把 0–2 重喂，也不能忘掉它们。没有缓存时重算四个位置也能得到同一条件分布，只是做了重复工作。停止 token 或预算耗尽时是否真的执行下一步，则看实现。
+
+做一个十几行的等价性检查。使用第 01 篇选定的 MLX 解释器。`Model` 是真实 Qwen3 模型类，下面**随机初始化一层极小网络**，不读取 4B 权重、不测语义质量，也不把两种执行次序要求成逐 bit 相等：
+
+```bash
+LAB_PY="${LAB_PY:-.venv/llm-lab/bin/python}"
+if [ ! -x "$LAB_PY" ]; then LAB_PY="$PWD/../machine_study/.venv/bin/python"; fi
+"$LAB_PY" - <<'PY'
+import mlx.core as mx
+from mlx_lm.models.qwen3 import Model, ModelArgs
+from mlx_lm.models.cache import make_prompt_cache
+mx.random.seed(17)
+m = Model(ModelArgs(model_type="qwen3", hidden_size=32, num_hidden_layers=1,
+    intermediate_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=8,
+    vocab_size=32, rms_norm_eps=1e-6, max_position_embeddings=64,
+    rope_theta=10000., tie_word_embeddings=True))
+m.eval()
+c = make_prompt_cache(m)
+p = mx.array([[2, 5, 3]])
+first = m(p, cache=c)
+y = mx.argmax(first[:, -1, :], axis=-1)[:, None]
+print("prefill:", first.shape, "cache:", c[0].offset)
+step = m(y, cache=c)[:, -1, :]
+full = m(mx.concatenate([p, y], axis=1))[:, -1, :]
+error = mx.max(mx.abs(step - full)).item()
+print("next:", step.shape, "cache:", c[0].offset, "max diff:", error)
+assert c[0].offset == 4 and error < 1e-4
+PY
+```
+
+本机结果是 `(1,3,32) / 3 → (1,32) / 4`，增量和整段重算的最后一行 logits 最大绝对差约 `9.54e-7`；比较的是全部 32 个分数，不只是贪心选择碰巧相同。[Qwen3 的 Attention](https://github.com/ml-explore/mlx-lm/blob/v0.31.3/mlx_lm/models/qwen3.py)对 Q、K 按现有 offset 应用位置旋转，随后更新 K/V，再用当前 Q 与有效缓存计算注意力。若实现跨执行器交接，decode 侧要拿到**同一请求、同一模型/适配器和上下文**的逐层 K/V、有效位置，以及已选的 token；只传 UTF-8 文本或令缓存 offset 重置为零不能等价续算。如果缓存不可用，应选择明确的重算路径，不能冒充命中。
+
+这段演示按数学依赖拆了两趟；[MLX-LM v0.31.3 的 generate_step](https://github.com/ml-explore/mlx-lm/blob/v0.31.3/mlx_lm/generate.py)的实际调度并非固定这两个计时块：可分块处理提示，保留最后一个提示 token 交给 `_step`，取 `logits[:, -1, :]` 采样；还可在向 Python 调用方交回当前 token 前异步提交后一步。因此“客户端刚收到首 token”不是“一定刚好缓存了 3 个位置”的同步屏障。下文的计时要从实际观测点解释，不能从这四个 token 的数学顺序猜设备耗时。
+
 ## 先用三个时间戳定位
 
 ```bash
