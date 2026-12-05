@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="151" viewBox="0 0 620 151" role="img" aria-labelledby="title">
+  <title id="title">制品字节、配置与发布身份</title>
+  <rect x="0" y="0" width="620" height="151" fill="#fff"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#171717">
+  <rect x="15" y="22" width="145" height="41" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="87.5" y="48.5" font-size="16" text-anchor="middle">制品文件</text>
+  <path d="M160 42 L197 42" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M197 42 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="198" y="22" width="144" height="41" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="270" y="48.5" font-size="16" text-anchor="middle">文件摘要</text>
+  <rect x="198" y="93" width="144" height="41" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="270" y="119.5" font-size="16" text-anchor="middle">服务配置</text>
+  <path d="M342 42 L368 42 L368 78 L400 78" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M400 78 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M342 113 L368 113 L368 78" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="401" y="57" width="90" height="42" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="446" y="84" font-size="16" text-anchor="middle">清单</text>
+  <path d="M491 78 L515 78" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M515 78 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="516" y="57" width="92" height="42" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="562" y="84" font-size="16" text-anchor="middle">发布指纹</text>
+  </g>
+</svg>

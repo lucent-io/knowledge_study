@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="588" height="94" viewBox="0 0 588 94" role="img" aria-labelledby="title">
+  <title id="title">作业从准入到真正运行仍需完成资源放置</title>
+  <rect x="0" y="0" width="588" height="94" fill="#fff"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#171717">
+  <rect x="14" y="27" width="106" height="40" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="67" y="53" font-size="16" text-anchor="middle">作业入队</text>
+  <path d="M120 47 L155 47" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M155 47 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="156" y="27" width="108" height="40" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="210" y="53" font-size="16" text-anchor="middle">配额准入</text>
+  <path d="M264 47 L298 47" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M298 47 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="299" y="27" width="135" height="40" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="366.5" y="53" font-size="16" text-anchor="middle">拓扑与放置</text>
+  <path d="M434 47 L469 47" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M469 47 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="470" y="27" width="104" height="40" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="522" y="53" font-size="16" text-anchor="middle">实际运行</text>
+  </g>
+</svg>

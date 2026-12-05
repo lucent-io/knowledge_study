@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="144" viewBox="0 0 620 144" role="img" aria-labelledby="title">
+  <title id="title">相同样本配对，质量与关键切片同时决定是否放行</title>
+  <rect x="0" y="0" width="620" height="144" fill="#fff"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#171717">
+  <rect x="13" y="51" width="118" height="42" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="72" y="78" font-size="16" text-anchor="middle">同一组样本</text>
+  <path d="M131 72 L162 72" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M162 72 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="163" y="51" width="121" height="42" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="223.5" y="78" font-size="16" text-anchor="middle">A / B 配对</text>
+  <path d="M284 72 L310 72 L310 36 L339 36" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M339 36 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M310 72 L310 108 L339 108" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M339 108 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="340" y="16" width="124" height="40" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="402" y="42" font-size="16" text-anchor="middle">总体效果</text>
+  <rect x="340" y="88" width="124" height="40" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="402" y="114" font-size="16" text-anchor="middle">关键切片</text>
+  <path d="M464 36 L490 36 L490 72 L521 72" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M521 72 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M464 108 L490 108 L490 72" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="522" y="51" width="86" height="42" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="565" y="78" font-size="16" text-anchor="middle">门禁</text>
+  </g>
+</svg>

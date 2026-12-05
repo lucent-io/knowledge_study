@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="615" height="130" viewBox="0 0 615 130" role="img" aria-labelledby="title">
+  <title id="title">同一回滚流量与旧版可承载的上限</title>
+  <rect x="0" y="0" width="615" height="130" fill="#fff"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#171717">
+  <rect x="13" y="44" width="116" height="42" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="71" y="71" font-size="16" text-anchor="middle">回切需求 120</text>
+  <path d="M129 65 L162 65" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M162 65 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="163" y="44" width="134" height="42" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="230" y="71" font-size="16" text-anchor="middle">旧版暖副本</text>
+  <path d="M297 65 L330 65 L330 23 L354 23" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M354 23 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M330 65 L354 65" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M354 65 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M330 65 L330 107 L354 107" fill="none" stroke="#333" stroke-width="1.2"/>
+  <path d="M354 107 m-6 -3 6 3 -6 3" fill="none" stroke="#333" stroke-width="1.2"/>
+  <rect x="355" y="6" width="241" height="34" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="475.5" y="29" font-size="16" text-anchor="middle">2 个：64，仅能承接部分</text>
+  <rect x="355" y="48" width="241" height="34" fill="#fff" stroke="#353535" stroke-width="1.1"/>
+  <text x="475.5" y="71" font-size="16" text-anchor="middle">3 个：96，仍然不足</text>
+  <rect x="355" y="90" width="241" height="34" fill="#edf5ec" stroke="#353535" stroke-width="1.1"/>
+  <text x="475.5" y="113" font-size="16" text-anchor="middle">4 个：128，可全切</text>
+  </g>
+</svg>

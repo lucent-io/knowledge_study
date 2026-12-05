@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="130" viewBox="0 0 682 130" role="img" aria-labelledby="title desc">
+  <title id="title">从请求发出到首个 token，再到后续 token</title>
+  <desc id="desc">从左至右，请求发出、获得执行机会、首个 token 到达、第二和第三个 token 到达。TTFT 从发出算到首个 token，之后的相邻到达间隔是 ITL。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L7 4 L1 7" fill="none" stroke="#333" stroke-width="1.1"/></marker>
+    <style>text{font:17px "PingFang SC","Microsoft YaHei",sans-serif;fill:#181818;text-anchor:middle}.small{font-size:14px}.box{fill:#fff;stroke:#333;stroke-width:1.15}.line{fill:none;stroke:#333;stroke-width:1.1}</style>
+  </defs>
+  <rect width="682" height="130" fill="white"/>
+  <g class="box"><rect x="10" y="35" width="105" height="36"/><rect x="155" y="35" width="116" height="36"/><rect x="317" y="35" width="123" height="36"/><rect x="478" y="35" width="81" height="36"/><rect x="591" y="35" width="81" height="36"/></g>
+  <g><text x="62" y="59">发出请求</text><text x="213" y="59">开始执行</text><text x="378" y="59">首 token 到达</text><text x="518" y="59">token 2</text><text x="631" y="59">token 3</text></g>
+  <g class="line"><path d="M115 53 H154 M148 49 L154 53 L148 57"/><path d="M271 53 H316 M310 49 L316 53 L310 57"/><path d="M440 53 H477 M471 49 L477 53 L471 57"/><path d="M559 53 H590 M584 49 L590 53 L584 57"/></g>
+  <text class="small" x="131" y="23">传输与排队</text><text class="small" x="295" y="23">首步与传输</text><text class="small" x="523" y="23">后续生成与传输</text>
+  <g class="line"><path d="M62 82 V92 H378 V82"/><path d="M386 82 V92 H518 V82"/><path d="M526 82 V92 H631 V82"/></g>
+  <text class="small" x="220" y="116">TTFT</text><text class="small" x="449" y="116">间隔 1</text><text class="small" x="579" y="116">间隔 2</text>
+</svg>

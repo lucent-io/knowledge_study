@@ -1,0 +1,165 @@
+{
+  "kind": "independent repeat; request-level raw data are in the primary sample, not this summary",
+  "hardware": "Apple M1 Pro, 16 GiB unified memory",
+  "model_revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "runs": {
+    "low": {
+      "rps": 0.4,
+      "rounds": 2,
+      "seed": 41,
+      "release_fingerprints": {
+        "A": "9ff6e2ffba41120b920d7492dcff3322c8e6b5c5abfa79fe6ad4b025816e55d3",
+        "B": "e71b1ce8f5802214fd494c4d0d4e91b02c9dd6af5183798b1f15241062dbbd5f"
+      },
+      "summary": {
+        "groups": {
+          "A/ss": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 50,
+            "out_tok": 8,
+            "queue_ms": 0.24,
+            "ttft_ms": 442.9,
+            "tpot_ms": 19.36,
+            "e2e_ms": 589.49
+          },
+          "A/ls": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 310,
+            "out_tok": 8,
+            "queue_ms": 0.13,
+            "ttft_ms": 1392.04,
+            "tpot_ms": 19.88,
+            "e2e_ms": 1537.54
+          },
+          "A/sl": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 50,
+            "out_tok": 48,
+            "queue_ms": 0.16,
+            "ttft_ms": 459.51,
+            "tpot_ms": 18.59,
+            "e2e_ms": 1340.5
+          },
+          "B/ss": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 50,
+            "out_tok": 8,
+            "queue_ms": 0.13,
+            "ttft_ms": 474.03,
+            "tpot_ms": 21.29,
+            "e2e_ms": 629.75
+          },
+          "B/ls": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 310,
+            "out_tok": 8,
+            "queue_ms": 0.12,
+            "ttft_ms": 1325.92,
+            "tpot_ms": 21.52,
+            "e2e_ms": 1482.76
+          },
+          "B/sl": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 50,
+            "out_tok": 48,
+            "queue_ms": 0.1,
+            "ttft_ms": 437.57,
+            "tpot_ms": 18.23,
+            "e2e_ms": 1302.14
+          }
+        },
+        "offered": 12,
+        "ok": 12,
+        "errors": {},
+        "max_dispatch_lag_ms": 7.86,
+        "completed_ok_rps": 0.413,
+        "output_tok_per_wall_second": 8.8
+      }
+    },
+    "burst": {
+      "rps": 4,
+      "rounds": 2,
+      "seed": 41,
+      "release_fingerprints": {
+        "A": "9ff6e2ffba41120b920d7492dcff3322c8e6b5c5abfa79fe6ad4b025816e55d3",
+        "B": "e71b1ce8f5802214fd494c4d0d4e91b02c9dd6af5183798b1f15241062dbbd5f"
+      },
+      "summary": {
+        "groups": {
+          "A/ss": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 50,
+            "out_tok": 8,
+            "queue_ms": 3845.57,
+            "ttft_ms": 4193.86,
+            "tpot_ms": 20.86,
+            "e2e_ms": 4346.72
+          },
+          "A/ls": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 310,
+            "out_tok": 8,
+            "queue_ms": 4096.33,
+            "ttft_ms": 5448.87,
+            "tpot_ms": 22.03,
+            "e2e_ms": 5611.16
+          },
+          "A/sl": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 50,
+            "out_tok": 48,
+            "queue_ms": 5842.52,
+            "ttft_ms": 6213.58,
+            "tpot_ms": 18.23,
+            "e2e_ms": 7077.18
+          },
+          "B/ss": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 50,
+            "out_tok": 8,
+            "queue_ms": 4981.99,
+            "ttft_ms": 5404.92,
+            "tpot_ms": 21.9,
+            "e2e_ms": 5564.15
+          },
+          "B/ls": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 310,
+            "out_tok": 8,
+            "queue_ms": 4379.96,
+            "ttft_ms": 5736.28,
+            "tpot_ms": 20.26,
+            "e2e_ms": 5885.42
+          },
+          "B/sl": {
+            "offered": 2,
+            "ok": 2,
+            "in_tok": 50,
+            "out_tok": 48,
+            "queue_ms": 4056.01,
+            "ttft_ms": 4437.05,
+            "tpot_ms": 18.36,
+            "e2e_ms": 5307.05
+          }
+        },
+        "offered": 12,
+        "ok": 12,
+        "errors": {},
+        "max_dispatch_lag_ms": 5.27,
+        "completed_ok_rps": 0.919,
+        "output_tok_per_wall_second": 19.61
+      }
+    }
+  }
+}
