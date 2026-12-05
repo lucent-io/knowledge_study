@@ -1,4 +1,4 @@
-"""Replay the ten LLM lessons without downloading weights; optional local MLX probes."""
+"""Replay the LLM lifecycle and its twelve lessons; optional local MLX probes."""
 import argparse
 import json
 from pathlib import Path
@@ -15,13 +15,19 @@ LAB = ROOT / "examples" / "llm_release_lab"
 
 
 def validate_material():
-    lessons = [next(iter(ROOT.glob(f"LLM平台_{n:02}_*.md")), None) for n in range(1, 11)]
-    assert all(lessons) and len(set(lessons)) == 10, "missing lesson"
+    lessons = []
+    for n in range(1, 13):
+        hits = list(ROOT.glob(f"LLM平台_{n:02}_*.md"))
+        assert len(hits) == 1, (n, hits)
+        lessons.extend(hits)
+    capstone = ROOT / "LLM平台_全生命周期实战.md"
+    overview = capstone.read_text(encoding="utf-8")
     for doc in list(ROOT.glob("LLM平台_*.md")):
         md = doc.read_text(encoding="utf-8")
         assert md.count("```") % 2 == 0, f"unmatched code fence: {doc.name}"
         if doc in lessons:
             assert "## 自测" in md and "![" in md and ".svg)" in md, doc.name
+            assert f"({doc.name})" in overview and f"({capstone.name})" in md, doc.name
         for _, target in re.findall(r"\[([^\]]*)\]\(([^)]+)\)", md):
             url = urlsplit(target)
             if not url.scheme and url.path:
@@ -42,7 +48,7 @@ def validate_material():
         assert len(first["requests"]) == again["summary"]["ok"] == again["summary"]["offered"] == 12
         assert all(r["ok"] for r in first["requests"]) and first["config"]["rps"] == again["rps"]
         assert {k: v["fingerprint"] for k, v in primary["releases"].items()} == again["release_fingerprints"]
-    print("PASS: ten lesson files, local links, diagram pairs and both benchmark records", flush=True)
+    print("PASS: 12 lessons, two-way lifecycle links, diagram pairs and benchmark records", flush=True)
 
 
 def main():
@@ -65,10 +71,22 @@ def main():
             subprocess.run([sys.executable, str(LAB / file), case], check=True, stdout=subprocess.DEVNULL)
     for label in ("low", "burst"):
         subprocess.run([sys.executable, str(LAB / "release_research.py"), "identity", "--run", label], check=True)
+    from lifecycle import MODES
+    expected = {"wrong-evidence": ("REPAIR_RETRIEVAL", "A"), "leak": ("BLOCKED_DATA", "A"),
+                "incomplete": ("BLOCKED_CHECKPOINT", "A"), "stale-gate": ("BLOCKED_GATE", "A"),
+                "thin": ("CONTINUE_CANARY", "CANARY"), "rollback": ("ROLLED_BACK", "A"),
+                "pass": ("SIMULATED_PROMOTION", "B")}
+    assert set(MODES) == set(expected)
+    for mode, decision in expected.items():
+        raw = subprocess.check_output([sys.executable, str(LAB / "lifecycle.py"), mode, "--json"])
+        result = json.loads(raw)
+        assert (result["outcome"], result["route"]) == decision and result["holdout_unchanged"], mode
+    subprocess.run([sys.executable, str(LAB / "online_window.py")], check=True)
     if args.mlx:
         for file in ("mlx_kv_probe.py", "mlx_lora_resume.py"):
             subprocess.run([sys.executable, str(LAB / file)], check=True)
-    print("PASS: 18 offline cases" + (" + 2 real MLX probes" if args.mlx else " (MLX probes not run)"))
+    print("PASS: 18 lesson cases + 7 lifecycle paths + 1 online window" +
+          (" + 2 real MLX probes" if args.mlx else " (MLX probes not run)"))
     return 0
 
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516" height="158" viewBox="0 0 516 158" role="img" aria-labelledby="title">
+<title id="title">一次模型迭代，线上观测回到下一轮问题</title>
+<rect x="0" y="0" width="516" height="158" fill="white"/>
+<g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="17" fill="#181818">
+<rect x="12" y="14" width="126" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="75" y="40" text-anchor="middle">线上问题</text>
+<path d="M138 34 L192 34" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M192 34 m-6 -3 6 3 -6 3" fill="none" stroke="#383838" stroke-width="1.15"/>
+<rect x="193" y="14" width="130" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="258" y="40" text-anchor="middle">证据与数据</text>
+<path d="M323 34 L377 34" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M377 34 m-6 -3 6 3 -6 3" fill="none" stroke="#383838" stroke-width="1.15"/>
+<rect x="378" y="14" width="125" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="440.5" y="40" text-anchor="middle">训练候选</text>
+<path d="M440 54 L440 102" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M440 102 m-3 -6 3 6 3 -6" fill="none" stroke="#383838" stroke-width="1.15"/>
+<rect x="378" y="103" width="125" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="440.5" y="129" text-anchor="middle">离线验收</text>
+<path d="M378 123 L324 123" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M324 123 m6 -3 -6 3 6 3" fill="none" stroke="#383838" stroke-width="1.15"/>
+<rect x="193" y="103" width="130" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="258" y="129" text-anchor="middle">灰度与观测</text>
+<path d="M193 123 L139 123" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M139 123 m6 -3 -6 3 6 3" fill="none" stroke="#383838" stroke-width="1.15"/>
+<rect x="12" y="103" width="126" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="75" y="129" text-anchor="middle">决策与回流</text>
+<path d="M75 103 L75 55" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M75 55 m-3 6 3 -6 3 6" fill="none" stroke="#383838" stroke-width="1.15"/>
+</g>
+</svg>

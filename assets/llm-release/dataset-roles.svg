@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="525" height="164" viewBox="0 0 525 164" role="img" aria-labelledby="title">
+<title id="title">整个问题族被分配到一个角色，而不是逐行随机拆分</title>
+<rect x="0" y="0" width="525" height="164" fill="white"/>
+<g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="17" fill="#181818">
+<rect x="12" y="62" width="113" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="68.5" y="88" text-anchor="middle">候选样本</text>
+<path d="M125 82 L165 82" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M165 82 m-6 -3 6 3 -6 3" fill="none" stroke="#383838" stroke-width="1.15"/>
+<rect x="166" y="62" width="113" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="222.5" y="88" text-anchor="middle">问题族</text>
+<path d="M279 82 H315 M315 27 V137" fill="none" stroke="#383838" stroke-width="1.15"/>
+<path d="M315 27 L362 27" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M362 27 m-6 -3 6 3 -6 3" fill="none" stroke="#383838" stroke-width="1.15"/>
+<path d="M315 82 L362 82" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M362 82 m-6 -3 6 3 -6 3" fill="none" stroke="#383838" stroke-width="1.15"/>
+<path d="M315 137 L362 137" fill="none" stroke="#383838" stroke-width="1.15"/><path d="M362 137 m-6 -3 6 3 -6 3" fill="none" stroke="#383838" stroke-width="1.15"/>
+<rect x="363" y="7" width="147" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="436.5" y="33" text-anchor="middle">已知回归</text>
+<rect x="363" y="62" width="147" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="436.5" y="88" text-anchor="middle">训练／开发</text>
+<rect x="363" y="117" width="147" height="40" fill="#fff" stroke="#383838" stroke-width="1.15"/><text x="436.5" y="143" text-anchor="middle">盲测保留</text>
+</g>
+</svg>

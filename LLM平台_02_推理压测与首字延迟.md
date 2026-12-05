@@ -119,6 +119,12 @@ python3 examples/llm_release_lab/release_research.py timing --run low --request 
 
 **源码边界：** [bench.py](examples/llm_release_lab/bench.py) 的 `run` 按计划循环投递；`request` 在客户端线程实际开始调用时记单调时钟，收到每一整行后再记到达时刻。[server.py](examples/llm_release_lab/server.py) 的 `Engine.run` 则在拿到执行机会后记服务端时钟；`first_token_ms` **从提交开始**，已经包含队列，不能再次相加。[MLX-LM 0.31.3 的 stream_generate 实现](https://github.com/ml-explore/mlx-lm/blob/v0.31.3/mlx_lm/generate.py)还会在结束时产出最后的 `GenerationResponse`，文本可能为空。因此客户端记录的是本协议的一条 token 事件到达，而不一定是屏幕能显示一个汉字的时刻。实验是串行单 worker，不是线上 Pod 的并发批处理性能模型。
 
+## 接到质量门禁：吞吐上升，怎么会一个合格请求都没有？
+
+用本篇的[逐请求原始报告](examples/llm_release_lab/results/sample-macos-mlx.json)做一次重新判分：**假设**首 token 不超过 1 秒、整次完成不超过 2 秒，均从实际发起算起。对每个正式请求取 `ok && ttft_ms <= 1000 && latency_ms <= 2000`，而不是筛掉超时后再看平均。低压 12 次都成功，其中 8 次达标，按本轮墙钟 29.007 秒算，达标吞吐为 0.276 请求/秒；增压也是 12 次成功，但 0 次同时达标，达标吞吐为 0。同期普通成功吞吐却从 0.414 升到 0.937 请求/秒。这里的截止是教学规则，并非生产 SLO；观察窗包含最后排空时间。
+
+换成[规则问答案例](LLM平台_全生命周期实战.md)，先用唯一的请求尝试 ID（例如 `request_id + attempt`）把这次回答的时延、实际指纹和业务判分连起来，再在同一评测轮次按 `sample_id` 配对 A/B。不能只用题号连接原始记录：同一题重复两次，就可能把第一次的快响应配上第二次的正确答案。对要求给出日期的题，在同一次回答上同时满足「按时完成、指纹正确、包含正确生效日期」才是这项业务的有效交付。**不能把单独的正确率和单独的达标率相乘**，两者可能恰好在同一批长请求上一起失败。本地性能样本没有日期题的判分，不能从上面的 8 次倒推出业务正确次数。
+
 ## 自测
 
 1. **为什么只把客户端 workers 从 12 调到 1，可能反而看见服务端排队变少？** 压力可能堆到了压测器：请求计划未变，但实际发出变迟。先看 `dispatch_lag_ms` 及实际发出时间，再看服务端队列；不能据此说模型变快了。
