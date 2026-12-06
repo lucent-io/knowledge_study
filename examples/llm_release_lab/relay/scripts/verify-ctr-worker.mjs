@@ -38,3 +38,20 @@ assert.equal((await call('/api/ctr/score',{model_id,exposure_id:'I01',mode:'futu
 const normal=await(await call('/api/ctr/score',{model_id,exposure_id:'I01'})).json();
 assert(Math.abs(normal.score-.25)<1e-8);assert.deepEqual(normal.feature.hit_ids,[]);assert.equal(stored.size,1);
 console.log('Bundled leakage lab: three modes, same model and exposure, strict serving endpoint intact.');
+for (const p of ['/ctr/timeline.html','/ctr/timeline','/ctr/timeline.css','/ctr/timeline.mjs','/ctr/timeline-core.mjs','/ctr/timeline-case.json']) assert.equal((await call(p)).status,200,p);
+for (const p of ['/ctr/','/ctr/leakage.html']) assert.match(await (await call(p)).text(),/href="\.\/timeline\.html"/);
+const timelineBody={model_id,exposure_id:'I01'};
+const traceReply=await call('/api/ctr/timeline',timelineBody);assert.equal(traceReply.status,200);
+const timeline=await traceReply.json();assert.equal(timeline.teaching_only,true);assert.equal(timeline.model_id,model_id);
+const [click,exposed,kafka,calculated,visible,,,night]=timeline.frames;
+assert.equal(click.decision,null);assert.deepEqual([kafka.state.kafka,kafka.state.live_x,calculated.state.processed,calculated.state.visible,visible.state.live_x],[true,0,true,false,1]);
+for (const frame of timeline.frames.slice(1)) assert.deepEqual(frame.decision,exposed.decision);
+assert.equal(exposed.decision.x,0);assert(Math.abs(exposed.decision.score-.25)<1e-8);
+assert(timeline.frames.slice(0,-1).every(f=>f.evening===null));
+assert.equal(night.evening.matches,true);
+for(const r of [night.evening.from_log,night.evening.from_replay]) {
+  assert.deepEqual([r.x,r.y,r.hit_ids,r.label_hit_ids],[0,1,[],['c01']]);assert(Math.abs(r.score-.25)<1e-8);
+}
+assert.equal(night.evening.latest_wrong.x,1);assert(Math.abs(night.evening.latest_wrong.score-.75)<1e-8);
+assert.equal((await call('/api/ctr/timeline',{...timelineBody,x:1})).status,422);assert.equal(stored.size,1);
+console.log('Bundled timeline: Kafka vs serving visibility, frozen scoring log, independent night replay and wrong latest-value baseline verified.');

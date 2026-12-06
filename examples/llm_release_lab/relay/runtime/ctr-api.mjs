@@ -74,12 +74,14 @@ async function ctrRead(req) {
   return JSON.parse(out + decoder.decode());
 }
 
-export async function handleCTR(request, store, lookupFeature, lookupLeakage) {
-  const route=new URL(request.url).pathname;
+export async function handleCTR(request, store, lookupFeature, lookupLeakage, lookupTimeline) {
+  const url=new URL(request.url), route=url.pathname;
   const teaching=route==='/api/ctr/leakage';
-  if (!teaching && route!=='/api/ctr/deploy' && route!=='/api/ctr/score')
+  const timeline=route==='/api/ctr/timeline';
+  if (!teaching && !timeline && route!=='/api/ctr/deploy' && route!=='/api/ctr/score')
     return ctrError(404,'not_found','没有这个实验接口。');
   if (request.method!=='POST') return ctrJSON(405,{error:'method_not_allowed',message:'请使用 POST。'},{allow:'POST'});
+  if (timeline && url.search) return ctrError(422,'invalid_exposure','时间线不接受查询参数；时钟与事件由服务端回放。');
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')
     return ctrError(415,'content_type','请以 application/json 发送请求。');
   if (Number(request.headers.get('content-length') || 0)>ctrMaxBytes)
@@ -108,6 +110,8 @@ export async function handleCTR(request, store, lookupFeature, lookupLeakage) {
       return ctrError(422,'invalid_mode','未知教学算法。');
     if (teaching && body.exposure_id!=='I01')
       return ctrError(404,'exposure_not_found','穿越对照只回放 I01。');
+    if (timeline && body.exposure_id!=='I01')
+      return ctrError(404,'exposure_not_found','时间线只回放教学曝光 I01。');
     const text=await store.get(body.model_id);
     if(text==null)return ctrError(404,'model_not_found','这个模型还没有部署，请先提交制品。');
     if(typeof text!=='string'||await ctrHash(text)!==body.model_id)
@@ -115,6 +119,22 @@ export async function handleCTR(request, store, lookupFeature, lookupLeakage) {
     const m=JSON.parse(text);
     if (m.version!==ctrGolden.version || m.feature!==ctrGolden.feature)
       return ctrError(503,'feature_contract','当前模型没有兼容的特征口径，已拒绝打分。');
+    if (timeline) {
+      if (!ctrKeys(m,Object.keys(ctrGolden)) || !Object.keys(ctrGolden).every(k=>m[k]===ctrGolden[k]))
+        return ctrError(503,'model_integrity','部署的制品不符合本实验固定的模型。');
+      let trace;
+      try { trace=await lookupTimeline(m,body.model_id); }
+      catch { return ctrError(503,'timeline_unavailable','暂时无法回放服务端时间线。'); }
+      const ids=['occurred','decision','kafka','processed','visible','outcome','mature','evening'];
+      const sameIdentity=v=>v && v.exposure_id===body.exposure_id && v.model_id===body.model_id && v.feature_version===ctrV2FeatureSpec;
+      if (!sameIdentity(trace) || !Array.isArray(trace.frames) || trace.frames.length!==ids.length ||
+          !ids.every((id,i)=>trace.frames[i]?.id===id && Number.isFinite(Date.parse(trace.frames[i].at)) &&
+            (i===0 ? trace.frames[i].decision===null :
+              (Date.parse(trace.frames[i-1].at)<Date.parse(trace.frames[i].at) && sameIdentity(trace.frames[i].decision)))) ||
+          !['from_log','from_replay','latest_wrong'].every(k=>sameIdentity(trace.frames[7].evening?.[k])))
+        return ctrError(503,'timeline_integrity','时间线、特征版本或制品身份不一致。');
+      return ctrJSON(200,{...trace,model_id:body.model_id,version:m.version,exposure_id:body.exposure_id,teaching_only:true});
+    }
     if (teaching) {
       let raw;
       try { raw=await lookupLeakage(body.exposure_id,body.mode); }

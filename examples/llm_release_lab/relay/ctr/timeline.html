@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>追踪一条迟到的点击 · 点击率实验台</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./timeline.css">
+  <script type="module" src="./timeline.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav class="crumbs" aria-label="返回实验"><a href="./index.html">← 点击率实验台</a><a href="./leakage.html">特征穿越实验</a></nav>
+    <header>
+      <p class="eyebrow">点击率实验台 / 特征时间线</p>
+      <h1>追踪一条迟到的点击</h1>
+      <p>用户 U01 在 08:59 点了一双跑鞋，09:00 又看到一笔跑鞋曝光 <b>I01</b>。模型打分时，能看见上一分钟的点击吗？跟着这两笔记录走到晚上。</p>
+    </header>
+    <aside class="definition"><b>只看一个特征 x</b>：过去 7 天，用户是否点过同品类商品？点过为 1，没有为 0。这里要问的不只是“点过没”，还有“当时系统知道吗”。</aside>
+    <p id="loading" role="status">准备教学数据和打分模型…</p>
+    <section id="error" hidden role="alert"><p id="error-text"></p><button id="retry" type="button">重新加载</button></section>
+    <section id="lesson" hidden aria-label="交互时间线">
+      <div class="rail-head"><h2>选一个时刻</h2><span>同一天 · UTC</span></div>
+      <nav id="steps" aria-label="逐时选择"></nav>
+      <article class="stage" aria-labelledby="stage-title">
+        <div id="announcement" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+        <p class="eyebrow" id="frame-number"></p>
+        <h2 id="stage-title" tabindex="-1"></h2>
+        <p id="stage-note"></p>
+        <section aria-labelledby="tracking-title" class="track">
+          <h3 id="tracking-title">08:59 的那次点击（c-lag）走到哪了？</h3>
+          <ul class="status-list" id="statuses"></ul>
+        </section>
+        <div class="compare">
+          <section class="card"><h3>此刻，线上能读到什么？</h3><p class="reading" id="live-x"></p><p id="live-hint"></p></section>
+          <section class="card"><h3>09:00，I01 实际用过什么？</h3><p class="reading" id="frozen-x"></p><p id="frozen-hint"></p></section>
+        </div>
+        <p class="label-line" id="label-state"></p>
+        <section id="comparison" hidden aria-labelledby="evening-title">
+          <p class="eyebrow">21:00 / 对账</p><h2 id="evening-title">同一笔曝光，做出两份训练样本</h2>
+          <div class="compare">
+            <section class="card"><h3>A · 读打分日志</h3><p>按曝光 I01 取 09:00 记录的实际模型输入，再拼成熟的标签。</p><dl id="log-data"></dl></section>
+            <section class="card"><h3>B · 回到 09:00 重算</h3><p>不读 A 的 x。令 T = 09:00，只用发生在 [T−7 天, T)、且打分服务在 T 时已能读到的点击（visible_at ≤ T）。到 Kafka 不算可读。</p><dl id="replay-data"></dl></section>
+          </div>
+          <p class="result" id="result"></p><p id="evidence"></p>
+          <aside class="negative"><h3>反例 · 直接取晚上的最新值</h3><p id="wrong"></p></aside>
+          <details><summary>查看对账使用的模型与特征版本</summary><dl id="versions"></dl></details>
+        </section>
+        <div class="controls"><button type="button" id="prev">上一步</button><button type="button" id="next">下一步</button><button type="button" id="reset">从头看</button></div>
+      </article>
+    </section>
+    <footer>教学模拟：时间、队列和特征写入均为合成数据；页面没有连接真实 Kafka 或线上特征库。模型分数来自实验台部署的教学模型。</footer>
+  </main>
+</body>
+</html>

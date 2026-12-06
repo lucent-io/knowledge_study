@@ -1,0 +1,15 @@
+{
+  "description": "独立的 UTC 教学追踪，不连接 Kafka 或生产服务。两条有效点击已带上源曝光的用户和品类；visible_at 是本次打分读路径首次能读到该更新的时间，不是写请求发出的时间。",
+  "feature_version": "ctr.same_category_click_7d.v1",
+  "target": {"exposure_id":"I01","user":"U01","category":"跑鞋","decision_at":"2026-02-01T09:00:00Z"},
+  "late_click_id": "c-lag",
+  "outcome_click_id": "c01",
+  "label_window_minutes": 30,
+  "label_complete_at": "2026-02-01T09:30:00Z",
+  "label_policy": "本例 09:30 已收到标签侧的完整性信号，覆盖 I01 的 30 分钟窗口；生产中须等待归因流水水位或迟到宽限，不能仅凭墙上时钟生成负样本。",
+  "build_at": "2026-02-01T21:00:00Z",
+  "clicks": [
+    {"id":"c-lag","exposure_id":"H-lag","user":"U01","category":"跑鞋","event_at":"2026-02-01T08:59:00Z","kafka_at":"2026-02-01T09:03:00Z","processed_at":"2026-02-01T09:03:01Z","visible_at":"2026-02-01T09:03:02Z"},
+    {"id":"c01","exposure_id":"I01","user":"U01","category":"跑鞋","event_at":"2026-02-01T09:05:00Z","kafka_at":"2026-02-01T09:05:00Z","processed_at":"2026-02-01T09:05:00Z","visible_at":"2026-02-01T09:05:00Z"}
+  ]
+}

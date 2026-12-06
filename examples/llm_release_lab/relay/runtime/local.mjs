@@ -19,6 +19,9 @@ const lookupFeature=exposureId=>extractOnline(log,exposureId);
 const leakageCase=JSON.parse(await readFile(path.join(sourceRoot,'ctr/leakage-case.json'),'utf8'));
 const {replayLeakage}=await import(pathToFileURL(path.join(sourceRoot,'ctr/leakage-core.mjs')));
 const lookupLeakage=(exposureId,mode)=>replayLeakage(leakageCase,exposureId,mode);
+const timelineCase=JSON.parse(await readFile(path.join(sourceRoot,'ctr/timeline-case.json'),'utf8'));
+const {runTimeline}=await import(pathToFileURL(path.join(sourceRoot,'ctr/timeline-core.mjs')));
+const lookupTimeline=(model,modelId)=>runTimeline(timelineCase,model,modelId);
 const modelRoot=process.env.CTR_MODEL_DIR || path.join(tmpdir(),'relay-ctr-models-'+(process.getuid?.()??'local'));
 const store={
   async put(id,text){
@@ -34,8 +37,9 @@ const store={
 const pages=new Set(['index.html','console.html','app.js','chart.css','chart.js','data.js','guide.css','guide.js','icon.svg','style.css',
   'evidence/training.json','evidence/release.json','evidence/loading.json','evidence/evaluation.json','evidence/http-events.json',
   'ctr/index.html','ctr/events.json','ctr/core.mjs','ctr/lab.mjs','ctr/lesson.css',
-  'ctr/leakage.html','ctr/leakage.mjs','ctr/leakage.css','ctr/leakage-case.json','ctr/leakage-core.mjs']);
-const aliases=new Map([['/','index.html'],['/console','console.html'],['/ctr/','ctr/index.html'],['/ctr/leakage','ctr/leakage.html']]);
+  'ctr/leakage.html','ctr/leakage.mjs','ctr/leakage.css','ctr/leakage-case.json','ctr/leakage-core.mjs',
+  'ctr/timeline.html','ctr/timeline.mjs','ctr/timeline.css','ctr/timeline-case.json','ctr/timeline-core.mjs']);
+const aliases=new Map([['/','index.html'],['/console','console.html'],['/ctr/','ctr/index.html'],['/ctr/leakage','ctr/leakage.html'],['/ctr/timeline','ctr/timeline.html']]);
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
 const port=Number(process.env.PORT??8000);
 if(!Number.isInteger(port)||port<0||port>65535)throw Error('PORT must be between 0 and 65535');
@@ -45,7 +49,7 @@ const server=http.createServer(async(req,res)=>{
     if(url.pathname.startsWith('/api/')){
       const init={method,headers:req.headers};
       if(!['GET','HEAD'].includes(method)){init.body=Readable.toWeb(req);init.duplex='half';}
-      const result=await handleCTR(new Request(url,init),store,lookupFeature,lookupLeakage);
+      const result=await handleCTR(new Request(url,init),store,lookupFeature,lookupLeakage,lookupTimeline);
       res.writeHead(result.status,Object.fromEntries(result.headers));
       res.end(Buffer.from(await result.arrayBuffer()));return;
     }
