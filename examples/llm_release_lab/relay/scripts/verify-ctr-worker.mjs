@@ -14,8 +14,14 @@ const {makeSamples,train,exportModel}=await import('data:text/javascript;base64,
 const fixture=await(await call('/ctr/events.json')).json(),model=exportModel(train(makeSamples(fixture)));
 const deploy=await call('/api/ctr/deploy',{model});assert.equal(deploy.status,200);
 const {model_id}=await deploy.json();assert.equal(stored.size,1);
-for(const [x,p] of [[0,0.25],[1,0.75]]){
-  const r=await call('/api/ctr/score',{model_id,clicked_category_7d:x});assert.equal(r.status,200);
-  const out=await r.json();assert.equal(out.model_id,model_id);assert(Math.abs(out.score-p)<1e-8);
+const rows=makeSamples(fixture);
+for(const row of rows){
+  const r=await call('/api/ctr/score',{model_id,exposure_id:row.id});assert.equal(r.status,200);
+  const out=await r.json();assert.equal(out.model_id,model_id);assert.equal(out.exposure_id,row.id);
+  assert.deepEqual(out.feature,row.feature);assert.equal(out.clicked_category_7d,row.x);
+  assert(Math.abs(out.score-(row.x?0.75:0.25))<1e-8);
+  assert(!Object.hasOwn(out,'y')&&!Object.hasOwn(out,'labelClickId'));
 }
-console.log('Bundled old + new routes, R2 adapter test double and two scores verified.');
+assert.equal(rows.length,12);
+assert.equal((await call('/api/ctr/score',{model_id,exposure_id:'I05',clicked_category_7d:0})).status,422);
+console.log('Bundled routes, server extraction and offline parity for all 12 mature exposures verified.');

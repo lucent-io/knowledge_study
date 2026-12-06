@@ -14,7 +14,8 @@ const assets={};
 for (const path of paths) assets['/'+path]=[types[extname(path)],await readFile(join(publicRoot,path),'utf8')];
 const source=await readFile(join(root,'runtime/ctr-api.mjs'),'utf8');
 const entry=await readFile(join(root,'runtime/worker-entry.mjs'),'utf8');
-const code='const PUBLIC_ASSETS = '+JSON.stringify(assets)+';\n'+source+'\n'+entry;
+// Include the actual feature code in the server bundle, not a copy of any offline feature rows.
+const code='const PUBLIC_ASSETS = '+JSON.stringify(assets)+';\n'+assets['/ctr/core.mjs'][1]+'\n'+source+'\n'+entry;
 const worker=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 if (typeof worker.default.fetch!=='function') throw new Error('Invalid worker');
 await mkdir(join(dist,'server'),{recursive:true});await mkdir(join(dist,'.openai'),{recursive:true});

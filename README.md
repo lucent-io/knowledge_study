@@ -6,7 +6,7 @@
 
 ## 专题目录
 
-交互实验：[从曝光日志训练并部署一个点击率模型](https://model-relay-lab-fouedz.luyuni695.chatgpt.site/ctr/) · [微型 LoRA 上线与回滚演练](https://model-relay-lab-fouedz.luyuni695.chatgpt.site) · [源码与本地运行](examples/llm_release_lab/relay/)。前者亲手做样本、训练、导出，再用真实 HTTP 请求打分；后者回放一次本机发布和排空的记录。
+交互实验：[从曝光日志训练并部署一个点击率模型](https://model-relay-lab-fouedz.luyuni695.chatgpt.site/ctr/) · [微型 LoRA 上线与回滚演练](https://model-relay-lab-fouedz.luyuni695.chatgpt.site) · [源码与本地运行](examples/llm_release_lab/relay/)。点击率实验可跟踪同一笔曝光：离线怎样做样本，打分服务又怎样按曝光时刻独立抽取特征，用命中记录核对两边。LoRA 实验则回放发布与排空。
 
 新实操：[一次模型迭代的全生命周期](LLM平台_全生命周期实战.md)。从一次规则漏答开始，决定是否训练、验收哪个制品、为何灰度叫停，以及旧版本何时可退。用同一条反馈往回查到训练数据；按[四周计划](LLM平台_00_能力学习计划.md)分学 12 个知识点。
 

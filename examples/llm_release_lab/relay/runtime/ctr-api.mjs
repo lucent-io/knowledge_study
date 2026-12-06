@@ -4,6 +4,21 @@ const ctrGolden = Object.freeze({
   version: 'ctr-v2', feature: 'clicked_category_7d', weight: 2.19722458, bias: -1.09861229
 });
 const ctrMaxBytes = 4096;
+// ctr-v2 was trained with this exact point-in-time definition. Changing a window
+// or a key requires a new feature contract (and a compatible model release).
+const ctrV2FeatureSpec = 'ctr.same_category_click_7d.v1';
+
+function ctrSafeFeature(trace) {
+  if (!trace || trace.spec_id !== ctrV2FeatureSpec ||
+      typeof trace.as_of !== 'string' || typeof trace.window_start !== 'string' ||
+      Date.parse(trace.as_of)-Date.parse(trace.window_start) !== 7*86400000 ||
+      typeof trace.user!=='string' || !trace.user || typeof trace.category!=='string' || !trace.category ||
+      !Array.isArray(trace.hit_ids) || !trace.hit_ids.every(id=>typeof id==='string' && id) ||
+      new Set(trace.hit_ids).size!==trace.hit_ids.length || trace.value!==(trace.hit_ids.length?1:0)) return null;
+  // Expose only serving evidence. Even an instrumented data source must not return labels.
+  const {spec_id,as_of,window_start,user,category,hit_ids,value}=trace;
+  return {spec_id,as_of,window_start,user,category,hit_ids,value};
+}
 
 function ctrJSON(status, payload, extra = {}) {
   return new Response(JSON.stringify(payload), {status, headers: {
@@ -34,7 +49,7 @@ async function ctrRead(req) {
   return JSON.parse(out + decoder.decode());
 }
 
-export async function handleCTR(request, store) {
+export async function handleCTR(request, store, lookupFeature) {
   const route=new URL(request.url).pathname;
   if (route!=='/api/ctr/deploy' && route!=='/api/ctr/score')
     return ctrError(404,'not_found','没有这个实验接口。');
@@ -42,7 +57,7 @@ export async function handleCTR(request, store) {
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')
     return ctrError(415,'content_type','请以 application/json 发送请求。');
   if (Number(request.headers.get('content-length') || 0)>ctrMaxBytes)
-    return ctrError(413,'body_too_large','请求太大；这里只需要一份小模型或一条特征。');
+    return ctrError(413,'body_too_large','请求太大；这里只需要一份小模型或一笔曝光的编号。');
   let body;
   try { body=await ctrRead(request); }
   catch(e){return e instanceof RangeError ? ctrError(413,'body_too_large','请求超过大小限制。') : ctrError(400,'invalid_json','JSON 无法读取。');}
@@ -59,16 +74,27 @@ export async function handleCTR(request, store) {
       await store.put(id,json);
       return ctrJSON(200,{model_id:id,version:m.version,feature:m.feature});
     }
-    if(!ctrKeys(body,['model_id','clicked_category_7d']) ||
+    if(!ctrKeys(body,['model_id','exposure_id']) ||
        typeof body.model_id!=='string'||!/^[a-f0-9]{64}$/.test(body.model_id)||
-       (body.clicked_category_7d!==0 && body.clicked_category_7d!==1))
-      return ctrError(422,'invalid_features','只传 model_id 和数字 0 或 1 的 clicked_category_7d；不要把事后点击结果当作输入。');
+       typeof body.exposure_id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(body.exposure_id))
+      return ctrError(422,'invalid_exposure','只传 model_id 和 exposure_id；回放时点、用户、特征和历史记录都由服务端读取。');
     const text=await store.get(body.model_id);
     if(text==null)return ctrError(404,'model_not_found','这个模型还没有部署，请先提交制品。');
     if(typeof text!=='string'||await ctrHash(text)!==body.model_id)
       return ctrError(503,'model_integrity','模型摘要不匹配，已拒绝打分。');
-    const m=JSON.parse(text), x=body.clicked_category_7d;
+    const m=JSON.parse(text);
+    if (m.version!==ctrGolden.version || m.feature!==ctrGolden.feature)
+      return ctrError(503,'feature_contract','当前模型没有兼容的特征口径，已拒绝打分。');
+    let trace;
+    try {
+      if (typeof lookupFeature!=='function') throw Error('no source');
+      trace=await lookupFeature(body.exposure_id);
+    } catch { return ctrError(503,'feature_unavailable','暂时无法从服务端日志抽取特征。'); }
+    if(trace===null)return ctrError(404,'exposure_not_found','没有这笔可回放的曝光。');
+    const feature=ctrSafeFeature(trace);
+    if(!feature)return ctrError(503,'feature_contract','特征口径或证据与模型的要求不匹配，已拒绝打分。');
+    const x=feature.value;
     const score=1/(1+Math.exp(-(m.bias+m.weight*x)));
-    return ctrJSON(200,{model_id:body.model_id,version:m.version,clicked_category_7d:x,score});
+    return ctrJSON(200,{model_id:body.model_id,version:m.version,exposure_id:body.exposure_id,clicked_category_7d:x,score,feature});
   } catch { return ctrError(503,'storage_unavailable','暂时无法读写模型，请稍后再试。'); }
 }

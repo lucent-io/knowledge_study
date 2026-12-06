@@ -2,7 +2,7 @@
 import http from 'node:http';
 import {readFile, mkdir, writeFile, link, unlink, stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {Readable} from 'node:stream';
@@ -10,7 +10,12 @@ import {handleCTR} from './ctr-api.mjs';
 
 const parent=fileURLToPath(new URL('../',import.meta.url));
 const hasIndex=async p=>stat(path.join(p,'index.html')).then(x=>x.isFile(),()=>false);
-const webRoot=process.env.CTR_WEB_ROOT || (await hasIndex(path.join(parent,'dist'))?path.join(parent,'dist'):parent);
+const sourceRoot=await hasIndex(path.join(parent,'dist'))?path.join(parent,'dist'):parent;
+const webRoot=process.env.CTR_WEB_ROOT || sourceRoot;
+// A server-side copy of the teaching log, never a client-supplied history or x.
+const log=JSON.parse(await readFile(path.join(sourceRoot,'ctr/events.json'),'utf8'));
+const {extractOnline}=await import(pathToFileURL(path.join(sourceRoot,'ctr/core.mjs')));
+const lookupFeature=exposureId=>extractOnline(log,exposureId);
 const modelRoot=process.env.CTR_MODEL_DIR || path.join(tmpdir(),'relay-ctr-models-'+(process.getuid?.()??'local'));
 const store={
   async put(id,text){
@@ -36,7 +41,7 @@ const server=http.createServer(async(req,res)=>{
     if(url.pathname.startsWith('/api/')){
       const init={method,headers:req.headers};
       if(!['GET','HEAD'].includes(method)){init.body=Readable.toWeb(req);init.duplex='half';}
-      const result=await handleCTR(new Request(url,init),store);
+      const result=await handleCTR(new Request(url,init),store,lookupFeature);
       res.writeHead(result.status,Object.fromEntries(result.headers));
       res.end(Buffer.from(await result.arrayBuffer()));return;
     }

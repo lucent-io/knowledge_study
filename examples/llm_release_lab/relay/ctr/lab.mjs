@@ -2,7 +2,7 @@ import { makeSamples, train, exportModel, predict } from './core.mjs';
 
 const $ = s => document.querySelector(s);
 const names = ['看日志','做样本','学打分','导出','发请求'];
-const titles = ['从两条日志认出一次点击','把日志做成一道训练题','让程序从过去的点击中学打分','导出可以交给另一个进程的文件','部署刚才的文件，发一笔新请求'];
+const titles = ['找到这笔曝光','把曝光时已经知道的事提取出来','让程序从过去的点击中学打分','导出可以交给另一个进程的文件','让服务独立重算，再核对两边'];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => Number(n).toFixed(4);
 const utc = t => String(t).replace('T',' ').replace(/(?:\.000)?Z$/,' UTC');
@@ -11,26 +11,32 @@ const button = (action,label,style='',disabled=false) => '<button type="button" 
 const card = (k,v) => '<div><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';
 const box = t => '<div class="soft">'+t+'</div>';
 const details = (summary,body) => '<details><summary>'+esc(summary)+'</summary>'+body+'</details>';
-const blank = () => ({step:0,fixture:null,rows:null,trained:null,model:null,artifact:null,deploy:null,x:1,reply:null,seen:{},busy:'',error:''});
+const blank = () => ({step:0,fixture:null,rows:null,trained:null,model:null,artifact:null,deploy:null,exposure:'I05',reply:null,busy:'',error:''});
 let s=blank(),downloadUrl=null;
 const status = msg=>{$('#live').textContent=msg;};
 const eventById=id=>s.fixture.events.find(e=>e.id===id);
-const trace = () => s.fixture.events.find(e=>e.type==='impression'&&e.exposureId==='I05');
+const trace = () => s.fixture.events.find(e=>e.type==='impression'&&e.exposureId===s.exposure);
+const selectedRow = () => s.rows.find(r=>r.id===s.exposure);
+const examples = {I05:'跑鞋 · 已有历史点击',I01:'跑鞋 · 第一次展示',I12:'书 · 换了品类'};
+const choose = () => '<fieldset class="exposure"><legend>跟踪哪一笔曝光？</legend><div class="exposures">'+Object.entries(examples).map(([id,desc])=>'<label><input type="radio" name="exposure" value="'+id+'"'+(s.exposure===id?' checked':'')+(s.busy?' disabled':'')+'><span><b>'+id+'</b> '+esc(desc)+'</span></label>').join('')+'</div></fieldset>';
+const hitText = f => f.hit_ids.length?f.hit_ids.map(id=>{const e=eventById(id);return id+(e?' · '+utc(e.time):'');}).join('；'):'没有命中点击';
+const labelText = r => r.labelClickId?'曝光后点击 '+r.labelClickId+'（'+utc(eventById(r.labelClickId).time)+'），所以 y = '+r.y:'等满 30 分钟也没有关联点击，所以 y = '+r.y;
+const lessonNote = r => ({I05:'昨天的 c01 重报过一次，按事件编号去重后只算一次。今天的 c05 发生在展示之后，只能用来做标签。',I01:'09:00 展示时还没有同类点击；09:05 才发生 c01。后来点了（y = 1），不代表当时就点过（x = 0）。',I12:'这个用户之前点过跑鞋，但此刻展示的是书。不能把跑鞋的点击算进书的历史。'})[r.id];
 function table(head,rows){return '<div class="scroll"><table><thead><tr>'+head.map(v=>'<th scope="col">'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 function source(){
   if(!s.fixture)return '<p class="lead">用户看到一双跑鞋，叫“一次曝光”。看到不代表点击。先读取日志，找出哪次展示真的带来了点击。</p>'+button('load',s.busy?'读取中…':'读取曝光日志','main',!!s.busy);
   const im=trace(),cl=s.fixture.events.find(e=>e.type==='click'&&e.exposureId===im.exposureId);
-  return '<p class="lead">先看用户 '+esc(im.user)+' 的这双跑鞋。两条记录的时间不同，但都有同一个曝光编号，所以能配成一对。</p>'+
-    table(['发生了什么','曝光编号','时间'],[['展示跑鞋',im.exposureId,utc(im.time)],['用户点击',cl.exposureId,utc(cl.time)]])+
+  return choose()+'<p class="lead">盯住用户 '+esc(im.user)+' 的这次「'+esc(im.category)+'」展示。'+(cl?'展示和点击时间不同，但都带同一个曝光编号。':'日志里只有这次展示，没有与它关联的点击。')+'</p>'+
+    table(['发生了什么','曝光编号','时间'],[['展示'+im.category,im.exposureId,utc(im.time)],...(cl?[['用户点击',cl.exposureId,utc(cl.time)]]:[])])+
     box('在展示的那一刻，我们还不知道用户稍后会点击。下一步把这条时间线拆成“当时能知道的线索”和“后来才知道的答案”。')+
     details('展开全部原始日志（含重试记录和待观察曝光）',table(['类型','事件编号','曝光编号','用户','品类','发生时间'],s.fixture.events.map(e=>[e.type==='click'?'点击':'曝光',e.id,e.exposureId,e.user,e.category,utc(e.time)])));
 }
 function samples(){
-  let text='<p class="lead">一条成熟曝光就是一道题。以 I05 为例：向前找同一用户过去 7 天有没有点过跑鞋，向后看这次曝光在 30 分钟内有没有带来点击。</p>';
+  let text=choose()+'<p class="lead">针对 '+esc(s.exposure)+'，先站在展示发生的那一刻：往前翻 7 天，找同一个人对同一品类的点击。只要找到一条，输入就是 1；找不到就是 0。曝光后的行为一律不参加这个计算。</p>';
   if(!s.rows)return text+button('samples','生成训练样本','main');
-  const r=s.rows.find(r=>r.id==='I05'),history=eventById(r.priorClickId),label=eventById(r.labelClickId);
-  return text+table(['观察时点','来自哪条记录','得到什么'],[['曝光前 · '+utc(history.time),history.id,'以前点过，所以输入 x = '+r.x],['本次曝光 · '+utc(r.time),r.id,'在这一刻封存输入'],['曝光后 · '+utc(label.time),label.id,'这次点击，所以答案 y = '+r.y]])+
-    box('一行样本：<strong>I05 ｜ x = '+r.x+' ｜ y = '+r.y+'</strong>。x 是打分时已知的“特征”；y 是训练时用来对答案的“标签”。不能把之后才发生的点击放进 x。')+
+  const r=selectedRow();
+  return text+featureCard('离线：从历史日志还原展示当时',r.feature)+
+    box('一行样本：<strong>'+esc(r.id)+' ｜ 特征 x = '+r.x+' ｜ 标签 y = '+r.y+'</strong>。'+esc(labelText(r))+'。<br>'+esc(lessonNote(r)))+
     '<p>同一点击重试不会算两次；窗口观察完仍没点击才记 0。I13 还没等满 30 分钟，先不进样本。按曝光时间分组：较早的 '+s.rows.filter(r=>r.split==='train').length+' 条用于训练，较晚的 '+s.rows.filter(r=>r.split==='test').length+' 条留到下一步考试。</p>'+
     details('核对每一行样本',table(['曝光','以前点过 x','本次点击 y','用途'],s.rows.map(r=>[r.id,r.x,r.y,r.split==='train'?'训练':'留出考试'])));
 }
@@ -49,19 +55,35 @@ function artifact(){
   let text='<p class="lead">训练时的程序即使退出，接请求的服务也要能继续算。把“用哪种特征、用哪两个参数”写进文件；历史日志不随模型上线。</p>';
   if(!s.artifact)return text+button('export','导出模型文件','main');
   return text+json(s.model)+'<a class="download" href="'+esc(downloadUrl)+'" download="ctr-v2.json">下载 ctr-v2.json</a>'+
-    box('下一步将这份 JSON 原样提交给服务。服务返回一个按文件内容确定的模型 ID；之后的打分请求只带这个 ID 和用户特征，不带权重。');
+    box('下一步将这份 JSON 提交给服务，拿到模型 ID。打分时只发模型 ID 和曝光编号，不发特征值、标签或权重。');
+}
+function featureCard(title,f){
+  const field=(k,v)=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>';
+  if(!f)return '<section class="trace-card"><h3>'+esc(title)+'</h3><p class="muted">等待服务响应；还不能判定两边是否一致。</p></section>';
+  return '<section class="trace-card"><h3>'+esc(title)+'</h3><p class="x">特征 x = <strong>'+esc(f.value)+'</strong></p><dl>'+
+    field('只看谁、什么品类',f.user+' · '+f.category)+field('从这里开始（含）',utc(f.window_start))+field('到这次展示为止（不含）',utc(f.as_of))+
+    field('命中的历史点击',hitText(f))+field('规则版本',f.spec_id)+'</dl></section>';
+}
+function differences(row, reply){
+  const a=row.feature,b=reply.feature;
+  const fields=[['曝光编号',row.id,reply.exposure_id],['规则版本',a.spec_id,b.spec_id],['用户',a.user,b.user],['品类',a.category,b.category],['窗口起点',a.window_start,b.window_start],['展示截止时刻',a.as_of,b.as_of],['命中事件序列',a.hit_ids,b.hit_ids],['特征值',a.value,b.value],['模型实际收到的输入',row.x,reply.clicked_category_7d]];
+  return fields.filter(([,x,y])=>JSON.stringify(x)!==JSON.stringify(y)).map(([name])=>name);
 }
 function serve(){
-  let text='<p class="lead">先把刚刚导出的模型交给实验服务，再让它替一次新的跑鞋展示打分。这是实际 HTTP 调用，不是浏览器把训练结果抄回屏幕。</p>';
+  let text='<p class="lead">离线样本已经算过一次。现在让打分服务只凭曝光编号，按展示当时可见的日志再算一次，再把结果送进模型。</p>';
   if(!s.deploy)return text+button('deploy',s.busy?'部署中…':'部署此模型','main',!!s.busy)+details('查看将要提交的 POST /api/ctr/deploy',json({model:s.model}));
-  const id=s.deploy.model_id, body={model_id:id,clicked_category_7d:s.x};
-  const hist=[0,1].filter(x=>Object.hasOwn(s.seen,x)).map(x=>[x===1?'以前点过（1）':'以前没点过（0）',fmt(s.seen[x])]);
-  return text+'<div class="box">服务已收下版本 <strong>'+esc(s.deploy.version)+'</strong>。模型 ID：<code>'+esc(id)+'</code></div>'+
-    '<fieldset'+(s.busy?' disabled':'')+'><legend>新用户特征：过去 7 天点过同类商品吗？</legend>'+[1,0].map(x=>'<label><input type="radio" name="x" value="'+x+'"'+(s.x===x?' checked':'')+'>'+ (x?'点过 · 1':'没点过 · 0')+'</label>').join('')+'</fieldset>'+
-    '<p><code>POST /api/ctr/score</code></p>'+json(body)+button('score',s.busy?'等待服务响应…':'发送打分请求','main',!!s.busy)+
-    (s.reply?box('服务返回的点击概率：<strong>'+fmt(s.reply.score)+'</strong>（约 '+(s.reply.score*100).toFixed(1)+'%）。换个输入，再发一次作比较。')+details('查看真实 HTTP 响应',json(s.reply)):'')+
-    (hist.length?'<h3>本轮已收到的分数</h3>'+table(['相同模型，不同输入','服务返回'],hist):'')+
-    '<p class="muted">入参是曝光前已经算好的 0 或 1。这个实验没有线上特征库，也不会自动改变真实商品的排序。</p>';
+  const r=selectedRow(),reply=s.reply,body={model_id:s.deploy.model_id,exposure_id:r.id},diff=reply?differences(r,reply):null;
+  return text+choose()+'<p><b>'+esc(r.id)+'</b> · '+esc(r.user)+' · '+esc(r.category)+' · '+esc(utc(r.time))+'</p>'+
+    button('score',s.busy?'等待服务响应…':'发送打分请求','main',!!s.busy)+
+    details('实际请求：只有模型 ID 和曝光编号', '<p><code>POST /api/ctr/score</code></p>'+json(body))+
+    (reply?'<div class="soft'+(diff.length?' warn':'')+'" role="status"><strong>'+(diff.length?'特征不一致':'这笔曝光的特征一致')+'</strong>。'+
+      (diff.length?'未通过：'+esc(diff.join('、'))+'。不能只看最终分数。':'两边使用了相同的规则、用户品类、时间窗口和历史点击；模型实际收到的也是 '+esc(r.x)+'。')+
+      ' 服务返回的点击概率：<b>'+fmt(reply.score)+'</b>。</div>':'')+
+    '<div class="trace-grid">'+featureCard('离线做样本 · 浏览器批量计算',r.feature)+featureCard('线上打分 · 服务端按曝光重算',reply?.feature)+'</div>'+
+    '<p><b>只在离线对答案：</b>'+esc(labelText(r))+'。不把 y 发给服务。</p>'+
+    (reply?details('查看服务端原始响应',json(reply)):'')+
+    (reply&&r.id==='I01'&&!diff.length?box('假如错误地把 09:05 的 c01 填到 09:00 的输入，x 就会从 0 变成 1。虽然它确实是本次点击，但当时还不知道。上面的真实响应没有使用它。'):'')+
+    details('这个实验验证了什么？','<p>离线可以读整段日志，但算特征只取曝光以前；曝光后的 30 分钟另用来算标签。打分服务从曝光编号找到展示时刻，先把历史裁到当时可见的范围，再调用同一版本的抽取规则，不读离线样本表。</p><p>核对时比较服务实际返回的命中事件编号；卡片上每个编号旁的时间由页面从合成源日志补注，并不是服务又返回了一份时间。</p><p>这里用合成历史回放，假设事件发生即被观测，不是生产流量。若日志存在迟到，还要按实际可见时间截断。一次核对通过不代表所有样本都一致。</p>');
 }
 const panels=[source,samples,fit,artifact,serve],canAdvance=()=>[s.fixture,s.rows,s.trained,s.artifact,false][s.step];
 function render({heading=false,focusId=''}={}){
@@ -76,9 +98,9 @@ function render({heading=false,focusId=''}={}){
 async function post(path,payload){
   const resp=await fetch('/api/ctr/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(20000)});
   let data;try{data=await resp.json();}catch{throw new Error('服务没有返回 JSON（HTTP '+resp.status+'）。请通过实验台站点或仓库提供的本机服务访问。');}
-  if(!resp.ok)throw new Error('HTTP '+resp.status+'：'+(typeof data.error==='string'?data.error:'服务未能处理该请求'));return data;
+  if(!resp.ok)throw new Error('HTTP '+resp.status+'：'+(typeof data.message==='string'?data.message:typeof data.error==='string'?data.error:'服务未能处理该请求'));return data;
 }
-$('#work').addEventListener('change',event=>{if(event.target.name==='x'&&!s.busy){s.x=Number(event.target.value);s.reply=null;s.error='';render({focusId:'input[value="'+s.x+'"]'});status('已更换输入，请重新发送打分请求。');}});
+$('#work').addEventListener('change',event=>{if(event.target.name==='exposure'&&!s.busy&&Object.hasOwn(examples,event.target.value)){s.exposure=event.target.value;s.reply=null;s.error='';render({focusId:'input[value="'+s.exposure+'"]'});status('已改为曝光 '+s.exposure+'；之前的核对结果已清除。');}});
 $('#work').addEventListener('click',async event=>{
   const b=event.target.closest('[data-do]');if(!b||b.disabled||s.busy)return;
   const action=b.dataset.do;s.error='';let focusId='[data-do="next"]';
@@ -92,7 +114,7 @@ $('#work').addEventListener('click',async event=>{
     case 'train':s.trained=train(s.rows);status('已完成训练及留出考试。');break;
     case 'export':s.model=exportModel(s.trained);s.artifact=JSON.stringify(s.model,null,2);downloadUrl=URL.createObjectURL(new Blob([s.artifact],{type:'application/json'}));status('模型文件已生成。');break;
     case 'deploy':{s.busy='deploy';render();const result=await post('deploy',{model:JSON.parse(s.artifact)});if(!result.model_id||result.version!==s.model.version)throw new Error('返回的模型标识或版本不正确。');s.deploy=result;focusId='[data-do="score"]';status('模型已部署，可发送请求。');break;}
-    case 'score':{s.busy='score';s.reply=null;render();const result=await post('score',{model_id:s.deploy.model_id,clicked_category_7d:s.x});if(result.model_id!==s.deploy.model_id||result.version!==s.deploy.version||result.clicked_category_7d!==s.x||!Number.isFinite(result.score)||result.score<0||result.score>1)throw new Error('响应的模型、特征或分数与请求不匹配。');s.reply=result;s.seen[s.x]=result.score;focusId='[data-do="score"]';status('收到打分：'+fmt(result.score));break;}
+    case 'score':{s.busy='score';s.reply=null;render();const result=await post('score',{model_id:s.deploy.model_id,exposure_id:s.exposure}),f=result.feature;if(result.model_id!==s.deploy.model_id||result.version!==s.deploy.version||result.exposure_id!==s.exposure||!f||!Array.isArray(f.hit_ids)||!f.hit_ids.every(i=>typeof i==='string')||!['user','category','as_of','window_start','spec_id'].every(k=>typeof f[k]==='string')||![0,1].includes(f.value)||![0,1].includes(result.clicked_category_7d)||!Number.isFinite(result.score)||result.score<0||result.score>1)throw new Error('响应的模型、曝光或抽取证据与当前请求不匹配；不能判为一致。');s.reply=result;focusId='[data-do="score"]';status('收到打分：'+fmt(result.score)+'；'+(differences(selectedRow(),result).length?'特征不一致。':'特征核对通过。'));break;}
     default:return;
     }
   }catch(err){s.error='没能完成这一步：'+(err?.message||String(err))+'。可以重试，已完成的上一步会保留。';focusId='[data-do="'+action+'"]';}
