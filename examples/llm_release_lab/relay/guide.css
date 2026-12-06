@@ -8,3 +8,4 @@
 .g-progress span.is-on{background:#806bb8}
 .g-controls .g-reset{order:0}.g-controls .g-main{order:1}
 .g-code output:not(:empty){display:block}
+.lesson-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
