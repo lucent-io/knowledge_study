@@ -25,3 +25,16 @@ for(const row of rows){
 assert.equal(rows.length,12);
 assert.equal((await call('/api/ctr/score',{model_id,exposure_id:'I05',clicked_category_7d:0})).status,422);
 console.log('Bundled routes, server extraction and offline parity for all 12 mature exposures verified.');
+for (const page of ['/ctr/leakage.html','/ctr/leakage','/ctr/leakage.mjs','/ctr/leakage.css','/ctr/leakage-case.json','/ctr/leakage-core.mjs']) {
+  const r=await call(page);assert.equal(r.status,200,page);assert((await r.text()).length>0);
+}
+for(const [mode,hits,score] of [['correct',[],0.25],['future_click',['c01'],0.75],['ignore_lag',['c-lag'],0.75]]){
+  const r=await call('/api/ctr/leakage',{model_id,exposure_id:'I01',mode});assert.equal(r.status,200,mode);
+  const replay=await r.json();assert.equal(replay.teaching_only,true);assert.equal(replay.model_id,model_id);
+  assert.equal(replay.exposure_id,'I01');assert.equal(replay.mode,mode);assert.deepEqual(replay.hit_ids,hits);
+  assert(Math.abs(replay.score-score)<1e-8);assert.equal(replay.events.find(e=>e.id==='c-lag').available_at.slice(11,16),'09:03');
+}
+assert.equal((await call('/api/ctr/score',{model_id,exposure_id:'I01',mode:'future_click'})).status,422);
+const normal=await(await call('/api/ctr/score',{model_id,exposure_id:'I01'})).json();
+assert(Math.abs(normal.score-.25)<1e-8);assert.deepEqual(normal.feature.hit_ids,[]);assert.equal(stored.size,1);
+console.log('Bundled leakage lab: three modes, same model and exposure, strict serving endpoint intact.');

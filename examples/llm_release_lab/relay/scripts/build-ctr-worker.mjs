@@ -8,14 +8,14 @@ const dist=join(root,'dist');
 const publicRoot=existsSync(join(root,'ctr/index.html'))?root:dist;
 const paths=['index.html','console.html','app.js','chart.css','chart.js','data.js','guide.css','guide.js','icon.svg','style.css',
   ...['training','release','loading','evaluation','http-events'].map(s=>'evidence/'+s+'.json'),
-  ...['index.html','lesson.css','lab.mjs','events.json','core.mjs'].map(s=>'ctr/'+s)];
+  ...['index.html','lesson.css','lab.mjs','events.json','core.mjs','leakage.html','leakage.css','leakage.mjs','leakage-case.json','leakage-core.mjs'].map(s=>'ctr/'+s)];
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.json':'application/json'};
 const assets={};
 for (const path of paths) assets['/'+path]=[types[extname(path)],await readFile(join(publicRoot,path),'utf8')];
 const source=await readFile(join(root,'runtime/ctr-api.mjs'),'utf8');
 const entry=await readFile(join(root,'runtime/worker-entry.mjs'),'utf8');
 // Include the actual feature code in the server bundle, not a copy of any offline feature rows.
-const code='const PUBLIC_ASSETS = '+JSON.stringify(assets)+';\n'+assets['/ctr/core.mjs'][1]+'\n'+source+'\n'+entry;
+const code=['const PUBLIC_ASSETS = '+JSON.stringify(assets)+';',assets['/ctr/core.mjs'][1],assets['/ctr/leakage-core.mjs'][1],source,entry].join('\n');
 const worker=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 if (typeof worker.default.fetch!=='function') throw new Error('Invalid worker');
 await mkdir(join(dist,'server'),{recursive:true});await mkdir(join(dist,'.openai'),{recursive:true});

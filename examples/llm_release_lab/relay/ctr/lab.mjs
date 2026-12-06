@@ -76,6 +76,7 @@ function serve(){
   return text+choose()+'<p><b>'+esc(r.id)+'</b> · '+esc(r.user)+' · '+esc(r.category)+' · '+esc(utc(r.time))+'</p>'+
     button('score',s.busy?'等待服务响应…':'发送打分请求','main',!!s.busy)+
     details('实际请求：只有模型 ID 和曝光编号', '<p><code>POST /api/ctr/score</code></p>'+json(body))+
+    '<p class="muted">想看看取错时间会怎样？<a href="./leakage.html">打开 I01 的特征穿越对照</a>，分别试试偷看未来和忽略迟到日志。</p>'+
     (reply?'<div class="soft'+(diff.length?' warn':'')+'" role="status"><strong>'+(diff.length?'特征不一致':'这笔曝光的特征一致')+'</strong>。'+
       (diff.length?'未通过：'+esc(diff.join('、'))+'。不能只看最终分数。':'两边使用了相同的规则、用户品类、时间窗口和历史点击；模型实际收到的也是 '+esc(r.x)+'。')+
       ' 服务返回的点击概率：<b>'+fmt(reply.score)+'</b>。</div>':'')+

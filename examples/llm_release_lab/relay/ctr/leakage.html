@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>特征穿越：09:00 能知道什么？｜Relay</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./leakage.css"><script type="module" src="./leakage.mjs"></script>
+</head><body>
+<header><nav><a class="brand" href="../"><img src="../icon.svg" width="27" height="27" alt="">Relay</a><a href="./">返回点击率实验</a></nav></header>
+<main>
+<p class="overline">对照实验 / 特征穿越</p><h1>站在 09:00，你能知道什么？</h1>
+<p class="lead">给同一笔跑鞋曝光打分。模型始终不换，只改一件事：哪些点击算作「过去 7 天点过同类」。</p>
+<div class="context"><span><strong>I01</strong> · 用户 U01 · 跑鞋</span><span>2026-02-01 · 09:00 UTC</span></div>
+<section aria-labelledby="mode-title"><h2 id="mode-title">切换取数算法</h2>
+<div id="modes" aria-label="取数算法"><button type="button" data-mode="correct" aria-pressed="true">正确：只用当时可见的</button><button type="button" data-mode="future_click" aria-pressed="false">错误一：算入曝光后点击</button><button type="button" data-mode="ignore_lag" aria-pressed="false">错误二：忽略日志迟到</button></div>
+<p id="rule"></p></section>
+<section id="out" aria-live="polite" aria-busy="true" aria-label="本次重放结果"><p>正在准备模型…</p></section>
+<details><summary>这个实验改了什么，没改什么？</summary><p>这是一份单独的合成回放：给 I01 的时间线加入一条迟到日志，原来的训练样本和模型参数不变。切换按钮只让教学接口重新选记录并打分，不会改变正常打分接口的规则。分数差不是业务点击率提升。</p></details>
+<noscript>请启用 JavaScript，才能切换算法并请求分数。</noscript>
+<footer>Relay · 点击率实验</footer>
+</main></body></html>

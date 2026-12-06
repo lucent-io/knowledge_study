@@ -1,0 +1,11 @@
+{
+  "description": "独立的反事实教学日志：沿用基础实验的曝光 I01，额外构造一条迟到点击。该日志不用于训练，也不会修改正常打分服务的数据。",
+  "exposure_id": "I01",
+  "observed_through": "2026-02-01T10:00:00Z",
+  "events": [
+    {"type":"impression","id":"p-lag","exposureId":"H-lag","time":"2026-02-01T08:55:00Z","available_at":"2026-02-01T08:55:00Z","user":"U01","category":"跑鞋"},
+    {"type":"click","id":"c-lag","exposureId":"H-lag","time":"2026-02-01T08:59:00Z","available_at":"2026-02-01T09:03:00Z","user":"U01","category":"跑鞋"},
+    {"type":"impression","id":"p01","exposureId":"I01","time":"2026-02-01T09:00:00Z","available_at":"2026-02-01T09:00:00Z","user":"U01","category":"跑鞋"},
+    {"type":"click","id":"c01","exposureId":"I01","time":"2026-02-01T09:05:00Z","available_at":"2026-02-01T09:05:00Z","user":"U01","category":"跑鞋"}
+  ]
+}

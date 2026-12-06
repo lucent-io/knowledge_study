@@ -7,6 +7,31 @@ const ctrMaxBytes = 4096;
 // ctr-v2 was trained with this exact point-in-time definition. Changing a window
 // or a key requires a new feature contract (and a compatible model release).
 const ctrV2FeatureSpec = 'ctr.same_category_click_7d.v1';
+const ctrTeachingModes = new Set(['correct','future_click','ignore_lag']);
+
+// In contrast with /score, this endpoint deliberately exposes hindsight for an
+// explicitly labelled comparison. Only the replay adapter chooses the evidence.
+function ctrSafeReplay(trace, exposure, mode) {
+  if (!trace || trace.exposure_id!==exposure || trace.mode!==mode ||
+      !Number.isFinite(Date.parse(trace.as_of)) || typeof trace.user!=='string' || !trace.user ||
+      typeof trace.category!=='string' || !trace.category || ![0,1].includes(trace.label) ||
+      !Array.isArray(trace.hit_ids) || !Array.isArray(trace.events) ||
+      trace.value !== (trace.hit_ids.length ? 1 : 0)) return null;
+  const events=[], ids=new Set(), included=new Set();
+  for(const event of trace.events){
+    if(!event || typeof event.id!=='string' || !event.id || ids.has(event.id) ||
+       !Number.isFinite(Date.parse(event.time)) || !Number.isFinite(Date.parse(event.available_at)) ||
+       Date.parse(event.available_at)<Date.parse(event.time) || typeof event.included!=='boolean' ||
+       typeof event.reason!=='string' || !event.reason) return null;
+    ids.add(event.id);if(event.included)included.add(event.id);
+    const {id,time,available_at,reason}=event;
+    events.push({id,time,available_at,reason,included:event.included});
+  }
+  if (new Set(trace.hit_ids).size!==trace.hit_ids.length || included.size!==trace.hit_ids.length ||
+      !trace.hit_ids.every(id=>included.has(id))) return null;
+  const {exposure_id,user,category,as_of,value,hit_ids,label}=trace;
+  return {exposure_id,user,category,as_of,mode,value,hit_ids,events,label};
+}
 
 function ctrSafeFeature(trace) {
   if (!trace || trace.spec_id !== ctrV2FeatureSpec ||
@@ -49,9 +74,10 @@ async function ctrRead(req) {
   return JSON.parse(out + decoder.decode());
 }
 
-export async function handleCTR(request, store, lookupFeature) {
+export async function handleCTR(request, store, lookupFeature, lookupLeakage) {
   const route=new URL(request.url).pathname;
-  if (route!=='/api/ctr/deploy' && route!=='/api/ctr/score')
+  const teaching=route==='/api/ctr/leakage';
+  if (!teaching && route!=='/api/ctr/deploy' && route!=='/api/ctr/score')
     return ctrError(404,'not_found','没有这个实验接口。');
   if (request.method!=='POST') return ctrJSON(405,{error:'method_not_allowed',message:'请使用 POST。'},{allow:'POST'});
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')
@@ -74,10 +100,14 @@ export async function handleCTR(request, store, lookupFeature) {
       await store.put(id,json);
       return ctrJSON(200,{model_id:id,version:m.version,feature:m.feature});
     }
-    if(!ctrKeys(body,['model_id','exposure_id']) ||
+    if(!ctrKeys(body, teaching?['model_id','exposure_id','mode']:['model_id','exposure_id']) ||
        typeof body.model_id!=='string'||!/^[a-f0-9]{64}$/.test(body.model_id)||
        typeof body.exposure_id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(body.exposure_id))
-      return ctrError(422,'invalid_exposure','只传 model_id 和 exposure_id；回放时点、用户、特征和历史记录都由服务端读取。');
+      return ctrError(422,'invalid_exposure',teaching?'教学对照只传 model_id、exposure_id 和 mode。':'只传 model_id 和 exposure_id；回放时点、用户、特征和历史记录都由服务端读取。');
+    if (teaching && !ctrTeachingModes.has(body.mode))
+      return ctrError(422,'invalid_mode','未知教学算法。');
+    if (teaching && body.exposure_id!=='I01')
+      return ctrError(404,'exposure_not_found','穿越对照只回放 I01。');
     const text=await store.get(body.model_id);
     if(text==null)return ctrError(404,'model_not_found','这个模型还没有部署，请先提交制品。');
     if(typeof text!=='string'||await ctrHash(text)!==body.model_id)
@@ -85,6 +115,16 @@ export async function handleCTR(request, store, lookupFeature) {
     const m=JSON.parse(text);
     if (m.version!==ctrGolden.version || m.feature!==ctrGolden.feature)
       return ctrError(503,'feature_contract','当前模型没有兼容的特征口径，已拒绝打分。');
+    if (teaching) {
+      let raw;
+      try { raw=await lookupLeakage(body.exposure_id,body.mode); }
+      catch { return ctrError(503,'replay_unavailable','教学回放暂不可用。'); }
+      if(raw===null)return ctrError(404,'exposure_not_found','找不到教学曝光。');
+      const replay=ctrSafeReplay(raw,body.exposure_id,body.mode);
+      if(!replay)return ctrError(503,'replay_integrity','回放证据与所选曝光或算法不一致。');
+      const score=1/(1+Math.exp(-(m.bias+m.weight*replay.value)));
+      return ctrJSON(200,{...replay,model_id:body.model_id,version:m.version,teaching_only:true,score});
+    }
     let trace;
     try {
       if (typeof lookupFeature!=='function') throw Error('no source');
