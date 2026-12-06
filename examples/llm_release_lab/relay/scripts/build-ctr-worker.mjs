@@ -9,7 +9,8 @@ const publicRoot=existsSync(join(root,'ctr/index.html'))?root:dist;
 const paths=['index.html','console.html','app.js','chart.css','chart.js','data.js','guide.css','guide.js','icon.svg','style.css',
   ...['training','release','loading','evaluation','http-events'].map(s=>'evidence/'+s+'.json'),
   ...['index.html','lesson.css','lab.mjs','events.json','core.mjs','leakage.html','leakage.css','leakage.mjs','leakage-case.json','leakage-core.mjs',
-      'timeline.html','timeline.css','timeline.mjs','timeline-case.json','timeline-core.mjs'].map(s=>'ctr/'+s)];
+      'timeline.html','timeline.css','timeline.mjs','timeline-case.json','timeline-core.mjs',
+      'versions.html','versions.css','versions.mjs','versions-core.mjs'].map(s=>'ctr/'+s)];
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.json':'application/json'};
 const assets={};
 for (const path of paths) assets['/'+path]=[types[extname(path)],await readFile(join(publicRoot,path),'utf8')];

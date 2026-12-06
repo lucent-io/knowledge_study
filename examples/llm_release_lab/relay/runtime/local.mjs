@@ -38,8 +38,9 @@ const pages=new Set(['index.html','console.html','app.js','chart.css','chart.js'
   'evidence/training.json','evidence/release.json','evidence/loading.json','evidence/evaluation.json','evidence/http-events.json',
   'ctr/index.html','ctr/events.json','ctr/core.mjs','ctr/lab.mjs','ctr/lesson.css',
   'ctr/leakage.html','ctr/leakage.mjs','ctr/leakage.css','ctr/leakage-case.json','ctr/leakage-core.mjs',
-  'ctr/timeline.html','ctr/timeline.mjs','ctr/timeline.css','ctr/timeline-case.json','ctr/timeline-core.mjs']);
-const aliases=new Map([['/','index.html'],['/console','console.html'],['/ctr/','ctr/index.html'],['/ctr/leakage','ctr/leakage.html'],['/ctr/timeline','ctr/timeline.html']]);
+  'ctr/timeline.html','ctr/timeline.mjs','ctr/timeline.css','ctr/timeline-case.json','ctr/timeline-core.mjs',
+  'ctr/versions.html','ctr/versions.css','ctr/versions.mjs','ctr/versions-core.mjs']);
+const aliases=new Map([['/','index.html'],['/console','console.html'],['/ctr/','ctr/index.html'],['/ctr/leakage','ctr/leakage.html'],['/ctr/timeline','ctr/timeline.html'],['/ctr/versions','ctr/versions.html']]);
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
 const port=Number(process.env.PORT??8000);
 if(!Number.isInteger(port)||port<0||port>65535)throw Error('PORT must be between 0 and 65535');

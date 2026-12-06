@@ -1,0 +1,16 @@
+.lab-clock,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lab-clock{justify-content:space-between;margin:20px 0 8px;color:var(--mute);font-size:.9rem}
+.lab-clock time,#redis-key,td,th{font-variant-numeric:tabular-nums}
+.lab-clock time{font-weight:700;color:var(--ink);padding-left:5px}
+#lab>.stage{margin:10px 0}
+#lab .stage>p,.actions{margin:8px 0}
+#lab button{padding:8px 12px;min-height:44px}
+.stores,#query-result>.compare{margin:12px 0 8px}
+#redis-key{font-size:.9rem;overflow-wrap:anywhere}
+.reading.updated{background:var(--accent);width:fit-content;padding:0 .3rem}
+table{width:100%;margin:6px 0 8px;border-collapse:collapse;text-align:left}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);font-size:.9rem}
+tr.updated{background:var(--accent)}
+#cache-result,#query-result{margin-top:10px}
+#query-check,#cache-status{font-weight:600}
+@media(max-width:420px){th,td{padding:6px 4px}}

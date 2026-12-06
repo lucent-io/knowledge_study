@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Redis 只留最新值，怎么找回旧特征？｜Relay</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./timeline.css">
+  <link rel="stylesheet" href="./versions.css">
+  <script type="module" src="./versions.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav class="crumbs" aria-label="相关实验"><a href="./">点击率实验台</a><a href="./timeline.html">迟到点击时间线</a></nav>
+    <header>
+      <p class="eyebrow">点击率实验台 / 特征版本对账</p>
+      <h1>Redis 只留最新值，怎么找回旧特征？</h1>
+      <p>还是用户 U01、同一类跑鞋。09:00 的曝光 I01 已经用旧值打完分；接下来亲手覆盖 Redis，再试着查回早上的值。</p>
+    </header>
+    <p class="definition"><b>x</b> 表示过去 7 天是否点过同品类。<b>v17、v18</b> 是同一个特征的两版<strong>值</strong>，不是特征口径升级。以下时间都用 UTC。</p>
+    <p id="loading" role="status">正在读取原实验的 I01 打分日志…</p>
+    <section id="error" hidden role="alert"><p id="error-text"></p><button id="retry" type="button">重新加载</button></section>
+    <noscript><p>请启用 JavaScript 后操作实验。</p></noscript>
+    <div id="lab" hidden>
+      <div class="lab-clock"><span>线上模拟时钟 <time id="clock"></time></span><button type="button" id="reset">从头开始</button></div>
+      <section class="stage" aria-labelledby="write-title">
+        <h2 id="write-title">1. 写入：同一个 Redis key，覆盖旧值</h2>
+        <p>08:59 的点击迟到了，直到 09:03:02 才在本例的 Redis 主节点生效。</p>
+        <button type="button" id="publish">09:03:02 写入 v18</button>
+        <div class="compare stores">
+          <section class="card"><h3>Redis · 只留最新版</h3><p id="redis-key"></p><p class="reading" id="redis-value" tabindex="-1"></p><p id="write-ack"></p></section>
+          <section class="card"><h3>离线历史表 · 追加版本</h3>
+            <table aria-label="离线特征值变更"><thead><tr><th scope="col">生效时间</th><th scope="col">版本</th><th scope="col">x</th></tr></thead><tbody id="history"></tbody></table>
+          </section>
+        </div>
+        <p id="write-note" role="status"></p>
+      </section>
+      <section class="stage" aria-labelledby="query-title">
+        <h2 id="query-title">2. 查旧值：晚上按 09:00 查历史</h2>
+        <p>筛出在查询时点已经生效的版本，再取最后一版。不拿 Redis 的最新值，也不按点击的发生时间回填。</p>
+        <div class="actions">
+          <button type="button" id="query-old">按 09:00:00 查</button>
+          <button type="button" id="query-new">按 09:03:02 查</button>
+        </div>
+        <p id="query-hint">先写入 v18，再看历史表能不能找回 v17。</p>
+        <div id="query-result" hidden>
+          <div class="compare">
+            <section class="card"><h3>离线历史查询</h3><p class="reading" id="query-value"></p><p id="query-at"></p></section>
+            <section class="card"><h3>I01 · 09:00 原打分日志</h3><p class="reading" id="i01-value"></p><p id="i01-note"></p></section>
+          </div>
+          <p id="query-check" role="status"></p>
+        </div>
+      </section>
+      <section class="stage" aria-labelledby="cache-title">
+        <h2 id="cache-title">3. 读缓存：Redis 已经是 v18，请求却还能用 v17</h2>
+        <p>排序进程 08:58 把 v17 放进本地缓存，09:04 到期；本例没有主动失效通知。两笔请求都走同一个进程。</p>
+        <p id="cache-entry"></p>
+        <div class="actions">
+          <button type="button" id="read-cache">09:03:10 发请求 R02</button>
+          <button type="button" id="refresh">09:04:01 再发 R03</button>
+        </div>
+        <div id="cache-result" hidden>
+          <table aria-label="缓存读与离线历史对照">
+            <thead><tr><th scope="col">请求</th><th scope="col">按时点查历史</th><th scope="col">实际模型输入</th></tr></thead>
+            <tbody id="cache-rows"></tbody>
+          </table>
+          <p id="cache-status" role="status" tabindex="-1"></p>
+        </div>
+      </section>
+    </div>
+    <footer>教学回放：覆盖写、离线历史表和本地缓存都在浏览器里模拟，不连接真实 Redis。I01 的特征值来自前一实验的真实 HTTP 回放接口；R02、R03 是本页的缓存模拟请求。一条读路径的生效时间不代表所有副本、缓存同时可读。</footer>
+  </main>
+</body>
+</html>

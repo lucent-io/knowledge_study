@@ -55,3 +55,18 @@ for(const r of [night.evening.from_log,night.evening.from_replay]) {
 assert.equal(night.evening.latest_wrong.x,1);assert(Math.abs(night.evening.latest_wrong.score-.75)<1e-8);
 assert.equal((await call('/api/ctr/timeline',{...timelineBody,x:1})).status,422);assert.equal(stored.size,1);
 console.log('Bundled timeline: Kafka vs serving visibility, frozen scoring log, independent night replay and wrong latest-value baseline verified.');
+for(const p of ['/ctr/versions.html','/ctr/versions','/ctr/versions.mjs','/ctr/versions-core.mjs','/ctr/versions.css'])
+  assert.equal((await call(p)).status,200,p);
+for(const p of ['/ctr/','/ctr/timeline.html']) assert.match(await (await call(p)).text(),/href="\.\/versions\.html"/);
+const versionText=await(await call('/ctr/versions-core.mjs')).text();
+const {createVersionLab}=await import('data:text/javascript;base64,'+Buffer.from(versionText).toString('base64'));
+const versionLab=createVersionLab(timeline);
+assert.equal(versionLab.snapshot().latest.version,'v17');
+versionLab.publishNext();
+assert.deepEqual(versionLab.snapshot().history.map(r=>r.version),['v17','v18']);
+assert.equal(versionLab.snapshot().latest.version,'v18');
+assert.equal(versionLab.query('09:00:00').matches,true);
+versionLab.readStale();versionLab.refresh();
+assert.deepEqual(['R02','R03'].map(id=>{const c=versionLab.compare(id);return [c.expected.version,c.log.version,c.matches];}),
+  [['v18','v17',false],['v18','v18',true]]);
+console.log('Bundled feature versions: Redis overwrite, historical lookup against I01 and stale-cache discrepancy verified.');
