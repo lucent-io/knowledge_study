@@ -38,6 +38,7 @@ button:disabled{opacity:.48;cursor:default}
 .label-line{margin-top:10px}
 #comparison{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 #comparison>.compare{margin:10px 0}
+@media(min-width:531px){#comparison .compare>.card{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}}
 dl{display:grid;grid-template-columns:auto 1fr;gap:2px 9px;border-top:1px solid var(--line);padding-top:7px;margin-top:9px;font-size:.88rem}
 dt{color:var(--mute)}
 dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
