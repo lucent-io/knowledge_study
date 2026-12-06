@@ -1,0 +1,45 @@
+{
+  "training_examples": 4,
+  "completed_steps": 30,
+  "checkpoint_sha256": "1ccb0f10eb74cd007374a44587a2e61c0c0ca151e00f179f8009e33825967e4f",
+  "checkpoint": {
+    "vb": {
+      "shape": [
+        2,
+        1
+      ],
+      "dtype": "mlx.core.float32"
+    },
+    "step": {
+      "shape": [
+        1
+      ],
+      "dtype": "mlx.core.int32"
+    },
+    "b": {
+      "shape": [
+        2,
+        1
+      ],
+      "dtype": "mlx.core.float32"
+    },
+    "va": {
+      "shape": [
+        1,
+        2
+      ],
+      "dtype": "mlx.core.float32"
+    },
+    "a": {
+      "shape": [
+        1,
+        2
+      ],
+      "dtype": "mlx.core.float32"
+    }
+  },
+  "matching_adapter_tensors": [
+    "a",
+    "b"
+  ]
+}

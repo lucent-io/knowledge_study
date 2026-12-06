@@ -1,0 +1,152 @@
+{
+  "scope": "loopback HTTP; local default-route switch, no production or percentage canary",
+  "server_exited": true,
+  "events": [
+    {
+      "stage": "ready",
+      "fingerprints": {
+        "B": "2487b390f27deeea7b21c51567db4ce588bc0baee52610b43604e20bc1e10bf7",
+        "A": "e5847920bc15a65c3168f24fa95f604ad9ec7bd180f36d3154e4ddbc0312c94f"
+      },
+      "ready": true
+    },
+    {
+      "stage": "inference",
+      "x": [
+        0.5,
+        -0.25
+      ],
+      "request_id": "baseline",
+      "served": "A",
+      "sha256": "e5847920bc15a65c3168f24fa95f604ad9ec7bd180f36d3154e4ddbc0312c94f",
+      "y": [
+        0.5,
+        -0.25
+      ],
+      "elapsed_ms": 14.81
+    },
+    {
+      "stage": "offline_gate",
+      "candidate_sha256": "2487b390f27deeea7b21c51567db4ce588bc0baee52610b43604e20bc1e10bf7",
+      "allow_canary": true,
+      "report_sha256": "c9d370358757a01deb0eb467b4189abb5b140e29b98fcee897e894a1a9c574a7"
+    },
+    {
+      "stage": "publish",
+      "route": "B",
+      "inflight": {
+        "A": 0,
+        "B": 0
+      },
+      "candidate_loaded": true,
+      "old_B_bound": false
+    },
+    {
+      "stage": "inference",
+      "x": [
+        0.5,
+        -0.25
+      ],
+      "request_id": "published",
+      "served": "B",
+      "sha256": "2487b390f27deeea7b21c51567db4ce588bc0baee52610b43604e20bc1e10bf7",
+      "y": [
+        1.0001583099365234,
+        -0.25
+      ],
+      "elapsed_ms": 6.782
+    },
+    {
+      "stage": "old_request_bound",
+      "route": "B",
+      "inflight": {
+        "A": 0,
+        "B": 1
+      },
+      "candidate_loaded": true,
+      "old_B_bound": true
+    },
+    {
+      "stage": "inference",
+      "x": [
+        0.5,
+        -0.25
+      ],
+      "request_id": "fault-B",
+      "served": "B",
+      "sha256": "2487b390f27deeea7b21c51567db4ce588bc0baee52610b43604e20bc1e10bf7",
+      "y": [
+        1.0001583099365234,
+        -0.25
+      ],
+      "elapsed_ms": 170.584,
+      "fault_injected_ms": 160,
+      "deadline_ms": 100
+    },
+    {
+      "stage": "rollback",
+      "route": "A",
+      "inflight": {
+        "A": 0,
+        "B": 1
+      },
+      "candidate_loaded": true,
+      "old_B_bound": true
+    },
+    {
+      "stage": "inference",
+      "x": [
+        0.5,
+        -0.25
+      ],
+      "request_id": "after-switch",
+      "served": "A",
+      "sha256": "e5847920bc15a65c3168f24fa95f604ad9ec7bd180f36d3154e4ddbc0312c94f",
+      "y": [
+        0.5,
+        -0.25
+      ],
+      "elapsed_ms": 8.049
+    },
+    {
+      "stage": "inference",
+      "x": [
+        0.5,
+        -0.25
+      ],
+      "request_id": "old-B",
+      "served": "B",
+      "sha256": "2487b390f27deeea7b21c51567db4ce588bc0baee52610b43604e20bc1e10bf7",
+      "y": [
+        1.0001583099365234,
+        -0.25
+      ],
+      "elapsed_ms": 186.632
+    },
+    {
+      "stage": "retire",
+      "route": "A",
+      "inflight": {
+        "A": 0,
+        "B": 0
+      },
+      "candidate_loaded": false,
+      "old_B_bound": true
+    },
+    {
+      "stage": "inference",
+      "x": [
+        0.5,
+        -0.25
+      ],
+      "request_id": "after-retire",
+      "served": "A",
+      "sha256": "e5847920bc15a65c3168f24fa95f604ad9ec7bd180f36d3154e4ddbc0312c94f",
+      "y": [
+        0.5,
+        -0.25
+      ],
+      "elapsed_ms": 7.014
+    }
+  ]
+}

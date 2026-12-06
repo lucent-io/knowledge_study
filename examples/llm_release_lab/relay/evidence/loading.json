@@ -1,0 +1,23 @@
+{
+  "candidate_sha256": "2487b390f27deeea7b21c51567db4ce588bc0baee52610b43604e20bc1e10bf7",
+  "checkpoint_sha256": "1ccb0f10eb74cd007374a44587a2e61c0c0ca151e00f179f8009e33825967e4f",
+  "smoke": "fresh worker: matched identity and tensors; base_error=1.500000 adapter_error=0.000475",
+  "sample": {
+    "input": [
+      1.5,
+      0.25
+    ],
+    "expected": [
+      3,
+      0.25
+    ],
+    "baseline": [
+      1.5,
+      0.25
+    ],
+    "candidate": [
+      3.0004749298095703,
+      0.25
+    ]
+  }
+}

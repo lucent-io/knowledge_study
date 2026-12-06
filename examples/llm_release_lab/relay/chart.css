@@ -1,0 +1,18 @@
+.relay-chart{width:100%;min-width:0;color:#2e2c37;position:relative}
+.relay-chart__svg{width:100%;height:194px;display:block;font-family:inherit;overflow:visible}
+.relay-chart--empty{min-height:150px;display:grid;place-items:center;color:#555361}
+.relay-chart__grid{stroke:#e7e6eb;stroke-width:1;shape-rendering:crispEdges}
+.relay-chart__limit{stroke:#b98737;stroke-width:1.2;stroke-dasharray:5 5}
+.relay-chart__tick,.relay-chart__value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;fill:#605e69;font-variant-numeric:tabular-nums}
+.relay-chart__tick--limit{fill:#946519}
+.relay-chart__value{fill:#45434f;font-weight:600}
+.relay-chart__caption{fill:#555260;font-size:13px}
+.relay-chart__sample{cursor:pointer;outline:none}
+.relay-chart__band.is-selected{fill:#f5f2fb}
+.relay-chart__sample .relay-chart__hit{stroke:transparent;stroke-width:1.3}
+.relay-chart__sample:focus-visible .relay-chart__hit{stroke:#7054a8;stroke-dasharray:3 2}
+.relay-chart__sample:hover .relay-chart__value,.relay-chart__sample:focus-visible .relay-chart__value,.relay-chart__sample[aria-pressed=true] .relay-chart__caption{fill:#412a73;font-weight:700}
+.relay-chart__bar--a{fill:#5c5967}.relay-chart__bar--b{fill:#b5a1db}
+.relay-chart__sample:hover .relay-chart__bar--a{fill:#3e3b47}.relay-chart__sample:hover .relay-chart__bar--b{fill:#9d84ca}
+.relay-chart__fault-cap{fill:#be892f}
+@media(max-width:480px){.relay-chart__caption,.relay-chart__value,.relay-chart__tick{font-size:12px}}

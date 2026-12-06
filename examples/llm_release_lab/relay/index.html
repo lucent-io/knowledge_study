@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8fb"><title>Relay · 模型发布实验台</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chart.css"><script defer src="data.js"></script><script defer src="chart.js"></script><script defer src="app.js"></script></head>
+<body>
+ <aside class="sidebar">
+  <a class="brand" href="#overview" aria-label="Relay 运行总览"><img src="icon.svg" width="34" height="34" alt=""><strong>Relay</strong></a>
+  <div class="navgroup">工作空间</div>
+  <nav aria-label="主导航"><a href="#overview" data-nav="overview"><i data-ic="dashboard"></i>运行总览</a><a href="#steps" data-nav="steps"><i data-ic="layers"></i>阶段检查</a><a href="#evidence" data-nav="evidence"><i data-ic="folder"></i>证据文件</a></nav>
+  <div class="sidetail"><i data-ic="lock"></i><span>私有工作空间</span></div>
+ </aside>
+ <main>
+  <div class="topbar"><div class="crumb"><i data-ic="box"></i><span>模型工程</span><b>/</b><strong id="crumb">运行总览</strong></div><span class="env"><span class="dot"></span>实测记录</span></div>
+  <div class="page">
+   <header class="pagehead"><div><div class="eyebrow"><span class="bar"></span> MODEL RELEASE LAB</div><h1 id="title">模型发布运行台</h1><p id="subtitle">从训练断点到回滚排空，核对同一份候选制品的每次交接。</p></div><button class="primary" id="replay"><i data-ic="play"></i><span>回放实验</span></button></header>
+   <div id="overview">
+    <div class="runmeta"><span class="runid">RUN / 2026-12-06</span><span class="sep"></span><span>微型 LoRA</span><span class="sep"></span><span>本机 HTTP 演练</span></div>
+    <section class="metrics" aria-label="运行指标">
+     <div><div class="mlabel"><i data-ic="layers"></i>训练步数</div><div class="number">30 <small>步</small></div><div class="mnote">4 个训练样本</div></div>
+     <div><div class="mlabel"><i data-ic="checklist"></i>候选评测通过</div><div class="number">6 <em>/ 6</em></div><div class="mnote"><span class="green-text">全部通过</span> · 基线 2/6</div></div>
+     <div><div class="mlabel"><i data-ic="pulse"></i>故障请求时延</div><div class="number">170.584 <small>ms</small></div><div class="mnote"><span class="amber-text">超出门槛</span> · 100 ms</div></div>
+     <div><div class="mlabel"><i data-ic="route"></i>结束时路由</div><div class="number">A <span class="pill green">已回切</span></div><div class="mnote">B 在途 0 · 服务已关闭</div></div>
+    </section>
+    <section class="panel pipeline"><div class="phead"><div><div class="smallcaps">LIFECYCLE</div><h2>交付流水线</h2></div><span class="hint" id="pipeHint">选择阶段查看交接证据</span></div><div class="stations" id="stations"></div></section>
+    <div class="split">
+      <section class="panel chartpanel"><div class="phead"><div><div class="smallcaps">TELEMETRY</div><h2>请求延迟</h2></div><span class="tag">6 条实测</span></div><div class="legend"><span><b class="sw a"></b>基线 A</span><span><b class="sw b"></b>候选 B</span><span><b class="sw lim"></b>100 ms 门槛</span></div><div id="chart"></div><div id="reading" aria-live="polite"></div></section>
+      <section class="panel inspector" id="inspector" aria-live="polite"></section>
+    </div>
+    <section class="panel tablepanel"><div class="phead"><div><div class="smallcaps">REQUEST TRACE</div><h2>请求明细</h2></div><div class="filters" aria-label="按版本过滤"><button data-filter="all">全部</button><button data-filter="A">基线 A</button><button data-filter="B">候选 B</button></div></div><div class="scroll"><table><thead><tr><th>请求 ID</th><th>实际版本</th><th>端到端时延</th><th>实际输出</th><th>查看</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+   </div>
+   <section id="steps" hidden><div class="stepslayout"><div class="panel stepmenu" id="stepmenu"></div><div id="stepdetail" class="panel detailpage"></div></div></section>
+   <section id="evidence" hidden><div class="panel filespanel"><div class="phead"><div><div class="smallcaps">ARTIFACTS</div><h2>运行证据</h2></div><span class="tag">JSON · 只读</span></div><div id="files"></div></div></section>
+   <footer><span>RELAY <b>/</b> 模型发布实验台</span><span>浏览器回放 · 不启动训练或服务</span></footer>
+  </div>
+ </main>
+ <dialog id="dialog"><div class="modalhead"><div><div class="smallcaps">INSPECTOR</div><h2 id="dialogtitle"></h2></div><button id="close" class="iconbtn" aria-label="关闭"><i data-ic="x"></i></button></div><div id="modalbody"></div></dialog>
+</body></html>

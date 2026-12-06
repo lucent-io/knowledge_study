@@ -1,0 +1,9 @@
+{
+  "manifest_sha256": "2487b390f27deeea7b21c51567db4ce588bc0baee52610b43604e20bc1e10bf7",
+  "manifest_files": {
+    "adapter.safetensors": "728dad20f2ec69d505a79c48f1cea99098cc454bdf48f6e73e8f581c9fef874a",
+    "base.safetensors": "457d4d08acd5c43e7248f5105b5b38a844dbf4cca3cb4be6bf9d88649e403f75"
+  },
+  "format": "linear-lora-fp32-r1-v1",
+  "record_type": "摘要摘录，非原始 manifest.json 字节"
+}
